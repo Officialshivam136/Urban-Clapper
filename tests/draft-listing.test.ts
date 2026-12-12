@@ -7,7 +7,7 @@ const good = { title: 'Maroon woollen sweater', category: 'winter_wear', audienc
 
 function fake(reply: { stop_reason?: string; text?: string } | Error) {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any, @typescript-eslint/no-unused-vars
-  const create = vi.fn(async (_request: Record<string, any>) => {
+  const create = vi.fn(async (_request: Record<string, any>, _options?: Record<string, unknown>) => {
     if (reply instanceof Error) throw reply
     return { stop_reason: reply.stop_reason ?? 'end_turn', content: [{ type: 'text', text: reply.text ?? JSON.stringify(good) }] }
   })
@@ -24,6 +24,12 @@ describe('draftListing', () => {
     expect(request.model).toBe('claude-opus-5-5')
     expect(request.fallbacks).toBe('default')
     expect(request.messages[0].content[0]).toMatchObject({ type: 'image', source: { data: image.base64 } })
+  })
+
+  it('gives up after 30 seconds instead of keeping the admin waiting', async () => {
+    const { client, create } = fake({})
+    await draftListing(image, client)
+    expect(create.mock.calls[0][1]).toEqual({ timeout: 30_000, maxRetries: 0 })
   })
 
   it('sends no fallback setting for a model without it', async () => {

@@ -37,7 +37,8 @@ export async function draftListing(
           { type: 'text', text: PROMPT },
         ],
       }],
-    })
+      // The admin is waiting on this; past half a minute, filling the form by hand is quicker.
+    }, { timeout: 30_000, maxRetries: 0 })
     if (response.stop_reason !== 'end_turn') return null
     const text = response.content.find(block => block.type === 'text')?.text ?? ''
     return draftSchema.parse(JSON.parse(text))

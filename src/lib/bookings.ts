@@ -29,6 +29,7 @@ export type Booking = {
 const CODES = [
   'SIZE_TAKEN', 'UNAVAILABLE', 'TOO_MANY_UNPAID', 'DELIVERY_NOT_OFFERED',
   'ADDRESS_REQUIRED', 'BAD_TRANSITION', 'OPEN_BOOKING',
+  'DUPLICATE_REFERENCE',
 ] as const
 export type BookingErrorCode = (typeof CODES)[number]
 
@@ -42,7 +43,9 @@ export class BookingError extends Error {
 async function call<T>(fn: string, args: Record<string, unknown> = {}): Promise<T> {
   const { data, error } = await db().rpc(fn, args)
   if (!error) return data as T
-  const code = CODES.find(c => error.message === c)
+  const code = error.message.includes('"payments_reference_once"')
+    ? 'DUPLICATE_REFERENCE'
+    : CODES.find(c => error.message === c)
   throw code ? new BookingError(code) : new Error(error.message)
 }
 

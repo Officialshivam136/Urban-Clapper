@@ -12,7 +12,7 @@ describe('payouts', () => {
     for (const end of ends) {
       const listing = await seedListing(shop.id)
       const b = await createBooking({ shopperId: await seedShopper(), listingId: listing.id, size: 'M', mode: 'pickup' })
-      await recordPayment(b.id, 'x')
+      await recordPayment(b.id, `upi_${b.id}`)
       if (end === 'picked_up' || end === 'not_bought') await applyAction(b.id, 'shop_yes')
       if (end) await applyAction(b.id, end)
     }

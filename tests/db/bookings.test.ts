@@ -29,7 +29,7 @@ const hoursAgo = (h: number) => new Date(Date.now() - h * 3_600_000).toISOString
 
 async function awaitingShop(extra = {}) {
   const b = await book(extra)
-  return recordPayment(b.id, 'pay_123')
+  return recordPayment(b.id, `pay_${b.id}`)
 }
 async function confirmed(extra = {}) {
   return applyAction((await awaitingShop(extra)).id, 'shop_yes')
@@ -218,5 +218,17 @@ describe('access', () => {
       expect(error?.code, fn).toBe('42501')
     }
     expect(await sizeStatus()).toBe('available')
+  })
+})
+
+describe('payment references', () => {
+  it('refuses a reference already used on another booking, whatever its case or spacing', async () => {
+    const shop = await seedShop()
+    const listing = await seedListing(shop.id, { sizes: { M: 'available', L: 'available' } })
+    const first = await createBooking({ shopperId: await seedShopper(), listingId: listing.id, size: 'M', mode: 'pickup' })
+    const second = await createBooking({ shopperId: await seedShopper(), listingId: listing.id, size: 'L', mode: 'pickup' })
+    await recordPayment(first.id, 'UPI-42')
+    await expect(recordPayment(second.id, '  upi-42 ')).rejects.toMatchObject({ code: 'DUPLICATE_REFERENCE' })
+    expect((await recordPayment(second.id, 'UPI-43')).status).toBe('awaiting_shop')
   })
 })

@@ -11,7 +11,9 @@ async function run(change: () => Promise<unknown>) {
     await change()
   } catch (error) {
     if (!(error instanceof BookingError)) throw error
-    message = 'That booking had already changed. Here is its current state.'
+    message = error.code === 'DUPLICATE_REFERENCE'
+      ? 'That payment reference is already on another booking. Check it and enter it again.'
+      : 'That booking had already changed. Here is its current state.'
   }
   revalidatePath('/admin/bookings')
   redirect(message ? `/admin/bookings?message=${encodeURIComponent(message)}` : '/admin/bookings')
