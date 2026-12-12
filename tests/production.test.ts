@@ -14,6 +14,10 @@ describe('settingsProblems', () => {
   it('names every missing setting', () => {
     expect(settingsProblems({}).join()).toMatch(/SUPABASE_URL.*ANON_KEY.*SERVICE_ROLE.*ADMIN_EMAIL.*PAYMENT_LINK.*SUPPORT_WHATSAPP/)
   })
+  it('wants all of the MSG91 settings once one is set', () => {
+    expect(settingsProblems({ ...good, MSG91_AUTH_KEY: 'k' }).join()).toMatch(/MSG91_TEMPLATE_ID.*SEND_SMS_HOOK_SECRET/)
+    expect(settingsProblems({ ...good, MSG91_AUTH_KEY: 'k', MSG91_TEMPLATE_ID: 't', SEND_SMS_HOOK_SECRET: 'v1,whsec_x' })).toEqual([])
+  })
   it('refuses a payment link that is not https, and a support number that is not a mobile', () => {
     expect(settingsProblems({ ...good, PAYMENT_LINK_URL: 'http://pay.example.com' }).join()).toContain('PAYMENT_LINK_URL')
     expect(settingsProblems({ ...good, SUPPORT_WHATSAPP: '12345' }).join()).toContain('SUPPORT_WHATSAPP')

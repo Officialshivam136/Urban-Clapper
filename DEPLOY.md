@@ -14,7 +14,8 @@ Do these in order. Steps marked **you** need your own accounts, documents or mon
 
 1. Create a project in the Mumbai region. A paid plan is advisable: check what backups and pausing the free plan has.
 2. `npx supabase login`, then `npx supabase link`, then `npx supabase db push`. This creates the tables, rules and photo bucket.
-3. Authentication: turn on phone sign-in with your SMS provider. Keep email sign-in on for the admin. Keep SMS rate limits low.
+3. Authentication: turn on phone sign-in. Keep email sign-in on for the admin. Keep SMS rate limits low.
+   Codes go through MSG91 by the hook in step 4a; another built-in provider also works, without the hook.
    Do **not** turn on CAPTCHA: the sign-in forms do not send a token.
 4. Do **not** run `supabase config push`: the local settings contain test phone numbers with a fixed code.
 5. Do **not** run `npm run seed-sample` or `npm test` against the live project.
@@ -32,6 +33,8 @@ Put these in a local file `.env.production.local` (never commit it) and in your 
 | `SUPPORT_WHATSAPP` | 10-digit help number |
 | `COMMISSION_PERCENT` | Default 0 |
 | `ANTHROPIC_API_KEY` | Optional, for AI listing drafts |
+| `MSG91_AUTH_KEY`, `MSG91_TEMPLATE_ID` | From MSG91. The template carries the code as `##otp##` (or set `MSG91_OTP_VAR`) |
+| `SEND_SMS_HOOK_SECRET` | From step 4a |
 
 The server refuses to start, and names what is missing, if a required one is not set.
 
@@ -40,6 +43,12 @@ The server refuses to start, and names what is missing, if a required one is not
 1. Deploy to Vercel (commercial use needs a paid plan) or any Node 24 host: `npm ci`, `npm run build`, `npm start`.
 2. Add the settings above, then add your domain. HTTPS is required for location and installing.
 3. Point an uptime monitor at `/api/health`.
+
+## 4a. Sign-in codes through MSG91 (**you**)
+
+Once the site is live: Supabase, Authentication, Hooks, add "Send SMS" as an HTTPS hook to
+`https://<your-address>/api/sms-hook`. Generate its secret, put it in `SEND_SMS_HOOK_SECRET` on the host, and redeploy.
+Set the three MSG91 settings together, or none of them.
 
 ## 5. Create the admin
 
