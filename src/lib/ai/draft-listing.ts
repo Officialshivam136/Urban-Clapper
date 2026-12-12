@@ -1,0 +1,48 @@
+import 'server-only'
+import Anthropic from '@anthropic-ai/sdk'
+import { zodOutputFormat } from '@anthropic-ai/sdk/helpers/zod'
+import { z } from 'zod'
+import { AUDIENCES, CATEGORIES, COLOURS } from '../constants'
+
+const draftSchema = z.object({
+  title: z.string().trim().min(1).max(80),
+  category: z.enum(CATEGORIES),
+  audience: z.enum(AUDIENCES),
+  colour: z.enum(COLOURS),
+})
+export type Draft = z.infer<typeof draftSchema>
+export type DraftClient = Pick<Anthropic, 'beta'>
+
+const PROMPT = 'This is one garment in a shop. Return a short title (max 8 words), category, audience and main colour.'
+
+/** Reads one photo. Returns null whenever the admin should fill the form by hand. */
+export async function draftListing(
+  image: { base64: string; mediaType: 'image/jpeg' },
+  client?: DraftClient,
+): Promise<Draft | null> {
+  if (!client && !process.env.ANTHROPIC_API_KEY) return null
+  const model = process.env.LISTING_MODEL || 'claude-opus-5-5'
+  // Server-side refusal fallback exists only for some models.
+  const fallback = /^claude-(opus-5|sonnet-5-5|fable-5)/.test(model)
+  try {
+    const response = await (client ?? new Anthropic()).beta.messages.create({
+      model,
+      max_tokens: 16000,
+      ...(fallback && { betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default' as const }),
+      output_config: { effort: 'low', format: zodOutputFormat(draftSchema) },
+      messages: [{
+        role: 'user',
+        content: [
+          { type: 'image', source: { type: 'base64', media_type: image.mediaType, data: image.base64 } },
+          { type: 'text', text: PROMPT },
+        ],
+      }],
+    })
+    if (response.stop_reason !== 'end_turn') return null
+    const text = response.content.find(block => block.type === 'text')?.text ?? ''
+    return draftSchema.parse(JSON.parse(text))
+  } catch (error) {
+    console.error('Could not draft a listing:', error instanceof Error ? error.message : error)
+    return null
+  }
+}
