@@ -1,9 +1,25 @@
 import Link from 'next/link'
 import { ListingFields } from '@/components/listing-fields'
 import { requireAdmin } from '@/lib/auth'
-import { label } from '@/lib/constants'
-import { listListings, photoUrl } from '@/lib/listings'
-import { editAction, removeAction, sizeAction } from './actions'
+import { STALE_DAYS, label } from '@/lib/constants'
+import { listListings, photoUrl, type AdminListing } from '@/lib/listings'
+import { stillAvailableMessage, waLink } from '@/lib/whatsapp'
+import { editAction, removeAction, sizeAction, stillHereAction } from './actions'
+
+const ageDays = (l: AdminListing) => (Date.now() - Date.parse(l.last_confirmed_at)) / 86_400_000
+
+/** One "what is sold?" message per shop that has something on sale. */
+function freshness(listings: AdminListing[]) {
+  const shops = new Map<string, { id: string; name: string; phone: string; pieces: { title: string; price: number; sizes: string[] }[] }>()
+  for (const l of listings) {
+    const sizes = l.listing_sizes.filter(s => s.status !== 'sold').map(s => label(s.size))
+    if (l.status !== 'live' || sizes.length === 0) continue
+    const shop = shops.get(l.shop_id) ?? { id: l.shop_id, name: l.shops.name, phone: l.shops.whatsapp_number, pieces: [] }
+    shop.pieces.push({ title: l.title, price: l.price, sizes })
+    shops.set(l.shop_id, shop)
+  }
+  return [...shops.values()]
+}
 
 export default async function ListingsPage({ searchParams }: { searchParams: Promise<{ message?: string }> }) {
   await requireAdmin()
@@ -16,6 +32,13 @@ export default async function ListingsPage({ searchParams }: { searchParams: Pro
         <Link className="btn" href="/admin/listings/new">Add a piece</Link>
       </div>
       {message && <p role="status" className="notice">{message}</p>}
+      {freshness(listings).map(shop => (
+        <div key={shop.id} className="flex flex-wrap items-center gap-2">
+          <strong className="mr-auto">{shop.name}</strong>
+          <a className="btn-quiet" href={waLink(shop.phone, stillAvailableMessage(shop.pieces))} target="_blank" rel="noreferrer">Ask what is sold</a>
+          <form action={stillHereAction.bind(null, shop.id)}><button className="btn-quiet">Rest are still available</button></form>
+        </div>
+      ))}
       {listings.length === 0 && <p>No pieces yet. Add one from a shop photo.</p>}
       <ul className="space-y-3">
         {listings.map(listing => (
@@ -28,6 +51,11 @@ export default async function ListingsPage({ searchParams }: { searchParams: Pro
               <div>
                 <h2>{listing.title}</h2>
                 <p className="text-muted">{listing.shops.name}, ₹{listing.price}</p>
+                {ageDays(listing) > 10 && (
+                  <p className="notice">
+                    {ageDays(listing) >= STALE_DAYS ? 'Hidden from shoppers: not confirmed for 14 days.' : 'Ask the shop: it will be hidden soon.'}
+                  </p>
+                )}
               </div>
             </div>
             <ul className="flex flex-wrap gap-2">

@@ -5,6 +5,7 @@ import { draftListing, type Draft } from '@/lib/ai/draft-listing'
 import { requireAdmin } from '@/lib/auth'
 import { BookingError, removeListing, setSizeStatus } from '@/lib/bookings'
 import type { Size } from '@/lib/constants'
+import { confirmShopListings } from '@/lib/dashboard'
 import { editSchema, listingSchema, publishListing, updateListing, uploadPhoto } from '@/lib/listings'
 
 export type PhotoState = { imagePath?: string; draft?: Draft | null; error?: string }
@@ -64,4 +65,11 @@ export async function editAction(listingId: string, form: FormData) {
   await updateListing(listingId, Object.fromEntries(form) as Parameters<typeof updateListing>[1])
   revalidatePath('/admin/listings')
   back('Saved.')
+}
+
+export async function stillHereAction(shopId: string) {
+  await requireAdmin()
+  await confirmShopListings(shopId)
+  revalidatePath('/admin/listings')
+  back('Marked as still in the shop.')
 }

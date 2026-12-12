@@ -26,3 +26,7 @@ export function shopperMessage(b: MessageBooking) {
       return `${APP_NAME}: an update on ${what}. See My bookings.`
   }
 }
+
+export const stillAvailableMessage = (pieces: { title: string; price: number; sizes: string[] }[]) =>
+  [`${APP_NAME}: which of these are sold? Reply with the numbers.`,
+    ...pieces.map((p, i) => `${i + 1}. ${p.title}, ${p.sizes.join(' ')}, ₹${p.price}`)].join('\n')
