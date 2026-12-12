@@ -37,8 +37,9 @@ Never point `.env.test.local` at a real project.
 
 1. Create a Supabase project, then `npx supabase link` and `npx supabase db push`.
 2. In Supabase Auth: turn on phone sign-in with an SMS provider (in India this needs DLT registration),
-   Leave email sign-in on for the admin; only accounts made by `create-admin` can open the admin pages. Turn on CAPTCHA and keep SMS rate limits low,
-   because anyone can request a code.
+   and leave email sign-in on for the admin: only accounts made by `create-admin` can open the admin pages
+   (sign in at `/admin/login`). Keep the SMS rate limits low, because anyone can request a code. Do not turn on
+   Supabase CAPTCHA: the sign-in forms do not send a CAPTCHA token yet, so every sign-in would fail.
 3. Create the live admin from the live settings file (PowerShell: `$env:ENV_FILE='.env.production.local'; npm run create-admin`, then `Remove-Item Env:ENV_FILE`).
 4. Deploy to Vercel with the settings above.
 5. Check the refund steps in your payment app, and get a CA's view on GST.

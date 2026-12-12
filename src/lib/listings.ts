@@ -1,6 +1,7 @@
 import 'server-only'
 import { z } from 'zod'
 import { AUDIENCES, CATEGORIES, COLOURS, SIZES, type Audience, type Category, type Colour, type Size } from './constants'
+import { editBookableListing } from './bookings'
 import { db, must } from './db'
 
 const fields = {
@@ -61,7 +62,7 @@ export async function publishListing(input: z.output<typeof listingSchema>): Pro
 
 export async function updateListing(id: string, input: z.input<typeof editSchema>) {
   const details = editSchema.parse(input)
-  await must(db().from('listings').update({ ...details, updated_at: new Date().toISOString() }).eq('id', id).select())
+  await editBookableListing(id, details)
 }
 
 export const listListings = () =>

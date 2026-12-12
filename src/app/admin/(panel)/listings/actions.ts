@@ -62,7 +62,12 @@ export async function editAction(listingId: string, form: FormData) {
   await requireAdmin()
   const parsed = editSchema.safeParse(Object.fromEntries(form))
   if (!parsed.success) back(parsed.error.issues[0].message)
-  await updateListing(listingId, Object.fromEntries(form) as Parameters<typeof updateListing>[1])
+  try {
+    await updateListing(listingId, Object.fromEntries(form) as Parameters<typeof updateListing>[1])
+  } catch (error) {
+    if (error instanceof BookingError && error.code === 'OPEN_BOOKING') back('This piece has an open booking. Edit it once the booking closes.')
+    throw error
+  }
   revalidatePath('/admin/listings')
   back('Saved.')
 }

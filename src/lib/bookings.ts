@@ -75,3 +75,8 @@ export const setSizeStatus = (listingId: string, size: Size, status: 'available'
 export const removeListing = (listingId: string) => call<void>('remove_listing', { p_listing: listingId })
 
 export const expireUnpaid = () => call<number>('expire_unpaid')
+
+export const editBookableListing = (listingId: string, d: { title: string; category: string; audience: string; colour: string; price: number }) =>
+  call<void>('update_listing', {
+    p_listing: listingId, p_title: d.title, p_category: d.category, p_audience: d.audience, p_colour: d.colour, p_price: d.price,
+  })

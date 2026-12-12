@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { createBooking } from '@/lib/bookings'
+import { applyAction, createBooking } from '@/lib/bookings'
 import { db, must } from '@/lib/db'
 import { listingSchema, listListings, publishListing, updateListing, uploadPhoto } from '@/lib/listings'
 import { resetDb, seedListing, seedShop, seedShopper } from './helpers'
@@ -37,10 +37,16 @@ describe('publishing', () => {
     expect(path).toMatch(/^[0-9a-f-]{36}\.jpg$/)
   })
 
-  it('editing a price does not change an existing booking', async () => {
+  it('refuses to edit a piece with an open booking, and allows it once closed', async () => {
     const listing = await seedListing(shopId)
     const booking = await createBooking({ shopperId: await seedShopper(), listingId: listing.id, size: 'M', mode: 'pickup' })
-    await updateListing(listing.id, { title: 'New', category: 'other', audience: 'kids', colour: 'blue', price: '999' })
+    const change = { title: 'New', category: 'other', audience: 'kids', colour: 'blue', price: '999' } as const
+    const title = async () => (await must(db().from('listings').select('title').eq('id', listing.id).single())).title
+    await expect(updateListing(listing.id, change)).rejects.toMatchObject({ code: 'OPEN_BOOKING' })
+    expect(await title()).toBe('Woollen sweater')
+    await applyAction(booking.id, 'cancel')
+    await updateListing(listing.id, change)
+    expect(await title()).toBe('New')
     expect((await must(db().from('bookings').select('price').eq('id', booking.id).single())).price).toBe(799)
   })
 })

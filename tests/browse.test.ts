@@ -1,7 +1,16 @@
 import { describe, expect, it } from 'vitest'
-import { distanceKm, parseSearchParams } from '@/lib/browse'
+import { distanceKm, parseSearchParams, farFromMarket } from '@/lib/browse'
 
 const centre = { lat: Number(process.env.MARKET_LAT), lng: Number(process.env.MARKET_LNG) }
+
+describe('farFromMarket', () => {
+  const market = { lat: 26.8467, lng: 80.9462 }
+  it('gives the distance only when a located shopper is beyond the widest radius', () => {
+    expect(farFromMarket({ lat: 27.1167, lng: 80.9462, fromMarketCentre: false }, market)).toBe(30)
+    expect(farFromMarket({ lat: 26.8512, lng: 80.9462, fromMarketCentre: false }, market)).toBeUndefined()
+    expect(farFromMarket({ ...market, fromMarketCentre: true }, market)).toBeUndefined()
+  })
+})
 
 describe('parseSearchParams', () => {
   it('uses the market centre when there is no location', () => {

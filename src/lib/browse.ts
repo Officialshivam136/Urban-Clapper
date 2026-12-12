@@ -56,5 +56,12 @@ export function distanceKm(a: Point, b: Point) {
   return 2 * 6371 * Math.asin(Math.sqrt(h))
 }
 
+/** Whole km to the market, only for a located shopper too far for the widest search to reach it. */
+export function farFromMarket(query: Point & { fromMarketCentre: boolean }, market: Point) {
+  if (query.fromMarketCentre) return undefined
+  const km = distanceKm(query, market)
+  return km > MAX_RADIUS_KM ? Math.round(km) : undefined
+}
+
 export const formatKm = (km: number) => (km < 1 ? `${Math.max(50, Math.round(km * 20) * 50)} m` : `${km.toFixed(1)} km`)
 export const mapUrl = (p: Point) => `https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lng}`

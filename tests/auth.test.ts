@@ -21,6 +21,6 @@ describe('safeReturnTo', () => {
   it('keeps same-site paths', () => {
     expect(safeReturnTo('/listing/1/book?size=M')).toBe('/listing/1/book?size=M')
   })
-  it.each(['//evil.test', 'https://evil.test', '/\\evil.test', 'bookings', '', undefined])('replaces %s', v =>
+  it.each(['//evil.test', 'https://evil.test', '/\\evil.test', '/\t/evil.test', '/\n/evil.test', '/\r\\evil.test', 'bookings', '', undefined])('replaces %s', v =>
     expect(safeReturnTo(v)).toBe('/bookings'))
 })
