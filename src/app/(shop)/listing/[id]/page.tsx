@@ -1,18 +1,33 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { distanceKm, formatKm, mapUrl, parseSearchParams, type RawParams } from '@/lib/browse'
+import { distanceKm, formatKm, mapUrl } from '@/lib/browse'
 import { publicListing } from '@/lib/catalogue'
-import { BOOKING_AMOUNT, SIZES, label } from '@/lib/constants'
+import { EmptyRail } from '@/components/art'
+import { BOOKING_AMOUNT, MAX_RADIUS_KM, SIZES, label } from '@/lib/constants'
 import { logEvent } from '@/lib/events'
 import { photoUrl } from '@/lib/listings'
+import { isNearby } from '@/lib/location'
+import { userLocation } from '@/lib/user-location'
+import { LocationGate } from '../../location-gate'
 
-type Props = { params: Promise<{ id: string }>; searchParams: Promise<RawParams> }
+type Props = { params: Promise<{ id: string }> }
 
-export default async function ListingPage({ params, searchParams }: Props) {
+export default async function ListingPage({ params }: Props) {
+  const here = await userLocation()
+  if (!here) return <LocationGate />
   const listing = await publicListing((await params).id)
   if (!listing) notFound()
-  const query = parseSearchParams(await searchParams)
   const shop = listing.shops
+  if (!isNearby(here, shop)) {
+    return (
+      <div className="panel rise space-y-3 text-center">
+        <EmptyRail />
+        <h1>Not available where you are</h1>
+        <p>This piece is in a shop more than {MAX_RADIUS_KM} km from you.</p>
+        <Link className="btn" href="/">See what is nearby</Link>
+      </div>
+    )
+  }
   await logEvent('listing_view', { shopId: shop.id, listingId: listing.id })
 
   const sizes = [...listing.listing_sizes].sort((a, b) => SIZES.indexOf(a.size) - SIZES.indexOf(b.size))
@@ -29,7 +44,7 @@ export default async function ListingPage({ params, searchParams }: Props) {
         <span className="tag text-xl">₹{listing.price}</span>
         <h1>{listing.title}</h1>
         <p className="text-muted">
-          {shop.name}, {formatKm(distanceKm(query, shop))} {query.fromMarketCentre ? 'from the market centre' : 'away'}
+          {shop.name}, {formatKm(distanceKm(here, shop))} away
         </p>
         {shop.hours && <p className="text-muted">Open {shop.hours}</p>}
         <a className="underline" href={mapUrl(shop)} target="_blank" rel="noreferrer">Open in Google Maps</a>

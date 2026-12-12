@@ -2,7 +2,7 @@ export const APP_NAME = 'URBAN CLAPPER'
 export const BOOKING_AMOUNT = 99
 export const DEFAULT_RADIUS_KM = 3
 export const MIN_RADIUS_KM = 1
-export const MAX_RADIUS_KM = 10
+export const MAX_RADIUS_KM = 5 // also the farthest a shopper can be from a shop to see or book its pieces
 export const STALE_DAYS = 14
 export const TIME_ZONE = 'Asia/Kolkata'
 

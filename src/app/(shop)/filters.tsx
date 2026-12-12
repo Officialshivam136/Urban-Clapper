@@ -23,7 +23,6 @@ export function Filters({ query, openRequested }: { query: SearchQuery; openRequ
   const apply = (form: HTMLFormElement) => {
     const next = new URLSearchParams()
     for (const [key, value] of new FormData(form)) if (value) next.set(key, String(value))
-    if (!query.fromMarketCentre) { next.set('lat', String(query.lat)); next.set('lng', String(query.lng)) }
     if (openRequested) next.set('filters', 'open') // stay on the Search tab
     router.push(`/?${next}`, { scroll: false })
   }

@@ -3,6 +3,8 @@ import { notFound, redirect } from 'next/navigation'
 import { requireShopper } from '@/lib/auth'
 import { publicListing } from '@/lib/catalogue'
 import { SIZES, label } from '@/lib/constants'
+import { isNearby } from '@/lib/location'
+import { userLocation } from '@/lib/user-location'
 import { BookForm } from './book-form'
 
 type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ size?: string }> }
@@ -15,6 +17,9 @@ export default async function BookPage({ params, searchParams }: Props) {
   const shopper = await requireShopper(`/listing/${id}/book?size=${encodeURIComponent(chosen)}`)
   const listing = await publicListing(id)
   if (!listing) notFound()
+  // The piece page explains why, when the location is missing or too far.
+  const here = await userLocation()
+  if (!here || !isNearby(here, listing.shops)) redirect(`/listing/${id}`)
 
   if (!listing.listing_sizes.some(s => s.size === chosen && s.status === 'available')) {
     return (

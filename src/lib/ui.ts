@@ -21,8 +21,6 @@ export function browseHref(query: SearchQuery, category: Category | undefined) {
   const entries = {
     category, audience: query.audience, colour: query.colour, size: query.size, min: query.min, max: query.max,
     radius: query.radiusKm === DEFAULT_RADIUS_KM ? undefined : query.radiusKm,
-    lat: query.fromMarketCentre ? undefined : query.lat,
-    lng: query.fromMarketCentre ? undefined : query.lng,
   }
   for (const [key, value] of Object.entries(entries)) if (value !== undefined) params.set(key, String(value))
   return params.size ? `/?${params}` : '/'

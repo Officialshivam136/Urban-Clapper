@@ -1,4 +1,5 @@
 // Adds made-up shops and pieces to the LOCAL database. Run: npm run seed-sample
+// To place the shops around a point: npx tsx scripts/seed-sample.ts <latitude> <longitude>
 import { createClient } from '@supabase/supabase-js'
 import { config } from 'dotenv'
 import { randomUUID } from 'node:crypto'
@@ -57,14 +58,20 @@ async function main() {
   const db = createClient(url!, process.env.SUPABASE_SERVICE_ROLE_KEY!, { auth: { persistSession: false } })
   let added = 0
 
+  const [lat, lng] = process.argv.slice(2).map(Number)
+  const around = Number.isFinite(lat) && Number.isFinite(lng) ? { lat, lng } : undefined
+
   for (const s of SHOPS) {
+    // Keep each shop's offset from the sample market when moving it.
+    const at = around ? { lat: around.lat + (s.lat - 26.8467), lng: around.lng + (s.lng - 80.9462) } : { lat: s.lat, lng: s.lng }
     const found = await db.from('shops').select('id').eq('whatsapp_number', s.phone).limit(1)
     if (found.error) throw new Error(found.error.message)
     let shop: { id: string } | undefined = found.data[0]
     shop ??= check(await db.from('shops').insert({
       name: s.name, owner_name: s.owner, whatsapp_number: s.phone, address: s.address, hours: s.hours,
-      lat: s.lat, lng: s.lng, status: 'live', delivers: !!s.radius, delivery_radius_km: s.radius ?? null,
+      ...at, status: 'live', delivers: !!s.radius, delivery_radius_km: s.radius ?? null,
     }).select('id').single())
+    if (around) check(await db.from('shops').update(at).eq('id', shop.id).select())
 
     for (const [photo, title, category, audience, colour, price, sizes] of s.pieces) {
       const existing = check(await db.from('listings').select('id').eq('shop_id', shop.id).eq('title', title))

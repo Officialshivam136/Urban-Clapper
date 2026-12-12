@@ -1,7 +1,7 @@
 import { createClient } from '@supabase/supabase-js'
 import { db, must } from '@/lib/db'
 
-export const MARKET = { lat: Number(process.env.MARKET_LAT), lng: Number(process.env.MARKET_LNG) }
+export const MARKET = { lat: 26.8467, lng: 80.9462 }
 /** Roughly `km` north of the market centre. */
 export const north = (km: number) => ({ lat: MARKET.lat + km / 111.2, lng: MARKET.lng })
 

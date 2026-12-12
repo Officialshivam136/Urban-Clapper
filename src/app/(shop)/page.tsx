@@ -1,38 +1,40 @@
 import Link from 'next/link'
-import { farFromMarket, formatKm, parseSearchParams, type RawParams } from '@/lib/browse'
+import { formatKm, parseSearchParams, type RawParams } from '@/lib/browse'
 import { search } from '@/lib/catalogue'
 import { MAX_RADIUS_KM } from '@/lib/constants'
 import { logEvent } from '@/lib/events'
 import { photoUrl } from '@/lib/listings'
+import { userLocation } from '@/lib/user-location'
 import { EmptyRail } from '@/components/art'
 import { CategoryChips } from './category-chips'
 import { Filters } from './filters'
 import { Hero } from './hero'
 import { LocationBar } from './location-bar'
+import { LocationGate } from './location-gate'
 
 export default async function BrowsePage({ searchParams }: { searchParams: Promise<RawParams> }) {
   const params = await searchParams
-  const query = parseSearchParams(params)
+  const here = await userLocation()
+  // No location, no products: what is for sale depends on where the shopper is.
+  if (!here) return <div className="space-y-4"><Hero /><LocationGate /></div>
+  const query = parseSearchParams(params, here)
   const results = await search(query)
   await logEvent('search')
-  const location = query.fromMarketCentre ? '' : `lat=${query.lat}&lng=${query.lng}`
-  const far = farFromMarket(query, parseSearchParams({}))
   const searching = params.filters === 'open'
 
   return (
     <div className="space-y-4">
       {searching ? <h1>Search</h1> : <Hero />}
-      <LocationBar fromMarketCentre={query.fromMarketCentre} />
+      <LocationBar />
       <CategoryChips query={query} />
       <Filters query={query} openRequested={searching} />
       {results.length === 0 ? (
         <div className="panel rise space-y-3 text-center">
           <EmptyRail />
-          <p>{far ? `You are about ${far} km from the market, where the shops are.` : `Nothing matches within ${query.radiusKm} km.`}</p>
-          {!far && query.radiusKm < MAX_RADIUS_KM && (
-            <Link className="btn" href={`/?radius=${MAX_RADIUS_KM}&${location}`}>Look within {MAX_RADIUS_KM} km</Link>
-          )}{' '}
-          <Link className={far ? 'btn' : 'btn-quiet'} href="/">Show everything near the market</Link>
+          <p>No pieces within {query.radiusKm} km of you.</p>
+          {query.radiusKm < MAX_RADIUS_KM
+            ? <Link className="btn" href={`/?radius=${MAX_RADIUS_KM}`}>Look within {MAX_RADIUS_KM} km</Link>
+            : <Link className="btn-quiet" href="/">Clear filters</Link>}
         </div>
       ) : (
         <>
@@ -40,7 +42,7 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
           <ul key={JSON.stringify(query)} className="grid grid-cols-2 gap-x-3 gap-y-5 sm:grid-cols-3">
             {results.map((item, i) => (
               <li key={item.listing_id} className="rise" style={{ '--i': i } as React.CSSProperties}>
-                <Link href={`/listing/${item.listing_id}${location && `?${location}`}`} className="card block">
+                <Link href={`/listing/${item.listing_id}`} className="card block">
                   <div className="relative">
                     <div className="overflow-hidden rounded-xl bg-line">
                       {item.image_path ? (

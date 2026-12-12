@@ -5,7 +5,6 @@ export type RawParams = Record<string, string | string[] | undefined>
 export type Point = { lat: number; lng: number }
 export type SearchQuery = Point & {
   radiusKm: number
-  fromMarketCentre: boolean
   category?: Category
   audience?: Audience
   colour?: Colour
@@ -22,15 +21,12 @@ const num = (v: string | string[] | undefined) => {
 }
 const pick = <T extends string>(v: string | string[] | undefined, list: readonly T[]) => list.find(x => x === one(v))
 
-export function parseSearchParams(params: RawParams): SearchQuery {
-  const lat = num(params.lat)
-  const lng = num(params.lng)
-  const located = lat !== undefined && lng !== undefined && Math.abs(lat) <= 90 && Math.abs(lng) <= 180
+/** The location comes from the shopper's device, never from the address bar. */
+export function parseSearchParams(params: RawParams, here: Point): SearchQuery {
   const query: SearchQuery = {
-    lat: located ? lat : Number(process.env.MARKET_LAT),
-    lng: located ? lng : Number(process.env.MARKET_LNG),
+    lat: here.lat,
+    lng: here.lng,
     radiusKm: Math.min(MAX_RADIUS_KM, Math.max(MIN_RADIUS_KM, num(params.radius) ?? DEFAULT_RADIUS_KM)),
-    fromMarketCentre: !located,
   }
   let min = num(params.min)
   let max = num(params.max)
@@ -54,13 +50,6 @@ export function distanceKm(a: Point, b: Point) {
   const h = Math.sin(rad(b.lat - a.lat) / 2) ** 2
     + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(rad(b.lng - a.lng) / 2) ** 2
   return 2 * 6371 * Math.asin(Math.sqrt(h))
-}
-
-/** Whole km to the market, only for a located shopper too far for the widest search to reach it. */
-export function farFromMarket(query: Point & { fromMarketCentre: boolean }, market: Point) {
-  if (query.fromMarketCentre) return undefined
-  const km = distanceKm(query, market)
-  return km > MAX_RADIUS_KM ? Math.round(km) : undefined
 }
 
 export const formatKm = (km: number) => (km < 1 ? `${Math.max(50, Math.round(km * 20) * 50)} m` : `${km.toFixed(1)} km`)

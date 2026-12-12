@@ -21,6 +21,12 @@ Local test phone numbers: `9999900001` and `9999900002`, code `123456`. No SMS i
 `npm test` runs against the local database and **wipes its data and accounts**. Run `npm run create-admin` and `npm run seed-sample` again afterwards.
 Never point `.env.test.local` at a real project.
 
+## Location
+
+Shoppers see and can book only pieces from shops within 5 km of where their device says they are.
+The sample shops are in Lucknow. To place them around you instead: `npx tsx scripts/seed-sample.ts <latitude> <longitude>`.
+Location needs HTTPS (or localhost), and like any phone location it can be faked.
+
 ## Settings
 
 | Variable | What it is |
@@ -29,7 +35,6 @@ Never point `.env.test.local` at a real project.
 | `SUPABASE_SERVICE_ROLE_KEY` | Secret key. Server only |
 | `ADMIN_EMAIL` | The one admin account |
 | `PAYMENT_LINK_URL` | The ₹99 payment link |
-| `MARKET_LAT`, `MARKET_LNG` | Centre of the pilot market |
 | `COMMISSION_PERCENT` | Share of the ₹99 kept by the platform (default 0) |
 | `ANTHROPIC_API_KEY` | For AI listing drafts. Without it the form is filled by hand |
 | `LISTING_MODEL` | Default `claude-opus-5-5`; `claude-haiku-5-5` is much cheaper. Compare both on real shop photos |

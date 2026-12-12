@@ -1,10 +1,11 @@
 'use server'
 import { redirect } from 'next/navigation'
 import { requireShopper } from '@/lib/auth'
-import { BookingError, createBooking, type BookingErrorCode } from '@/lib/bookings'
+import { BookingError, createNearbyBooking, type BookingErrorCode } from '@/lib/bookings'
 import { SIZES } from '@/lib/constants'
 import { db, must } from '@/lib/db'
 import { logEvent } from '@/lib/events'
+import { userLocation } from '@/lib/user-location'
 
 const MESSAGES: Partial<Record<BookingErrorCode, string>> = {
   SIZE_TAKEN: 'Someone just booked this size. Go back and pick another.',
@@ -12,6 +13,8 @@ const MESSAGES: Partial<Record<BookingErrorCode, string>> = {
   TOO_MANY_UNPAID: 'You have 3 unpaid bookings. Pay or wait for one to lapse, then book again.',
   DELIVERY_NOT_OFFERED: 'This shop does not deliver. Choose pickup.',
   ADDRESS_REQUIRED: 'Enter the delivery address.',
+  NO_LOCATION: 'Turn on your location, then confirm again.',
+  TOO_FAR: 'This shop is too far from where you are to book.',
 }
 
 export async function bookAction(_prev: { error?: string }, form: FormData): Promise<{ error?: string }> {
@@ -25,13 +28,13 @@ export async function bookAction(_prev: { error?: string }, form: FormData): Pro
   if (name !== shopper.name) await must(db().from('shoppers').update({ name }).eq('id', shopper.id).select())
 
   try {
-    const booking = await createBooking({
+    const booking = await createNearbyBooking({
       shopperId: shopper.id,
       listingId,
       size,
       mode: form.get('mode') === 'delivery' ? 'delivery' : 'pickup',
       address: String(form.get('address') ?? '').slice(0, 300),
-    })
+    }, await userLocation())
     await logEvent('booking', { shopId: booking.shop_id, listingId, shopperId: shopper.id })
   } catch (error) {
     if (error instanceof BookingError) return { error: MESSAGES[error.code] ?? 'We could not book this. Try again.' }

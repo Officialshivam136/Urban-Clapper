@@ -1,6 +1,8 @@
 import 'server-only'
 import type { Size } from './constants'
 import { db } from './db'
+import type { Point } from './browse'
+import { isNearby } from './location'
 
 export type BookingStatus =
   | 'pending_payment' | 'awaiting_shop' | 'confirmed' | 'not_available' | 'not_bought'
@@ -29,7 +31,7 @@ export type Booking = {
 const CODES = [
   'SIZE_TAKEN', 'UNAVAILABLE', 'TOO_MANY_UNPAID', 'DELIVERY_NOT_OFFERED',
   'ADDRESS_REQUIRED', 'BAD_TRANSITION', 'OPEN_BOOKING',
-  'DUPLICATE_REFERENCE',
+  'DUPLICATE_REFERENCE', 'NO_LOCATION', 'TOO_FAR',
 ] as const
 export type BookingErrorCode = (typeof CODES)[number]
 
@@ -83,3 +85,14 @@ export const editBookableListing = (listingId: string, d: { title: string; categ
   call<void>('update_listing', {
     p_listing: listingId, p_title: d.title, p_category: d.category, p_audience: d.audience, p_colour: d.colour, p_price: d.price,
   })
+
+/** A shopper can only book a piece from a shop near where they are now. */
+export async function createNearbyBooking(input: Parameters<typeof createBooking>[0], here: Point | null) {
+  if (!here) throw new BookingError('NO_LOCATION')
+  const { data, error } = await db().from('listings').select('shops(lat, lng)').eq('id', input.listingId).maybeSingle()
+  if (error) throw new Error(error.message)
+  const shop = data?.shops as unknown as Point | undefined
+  if (!shop) throw new BookingError('UNAVAILABLE')
+  if (!isNearby(here, shop)) throw new BookingError('TOO_FAR')
+  return createBooking(input)
+}

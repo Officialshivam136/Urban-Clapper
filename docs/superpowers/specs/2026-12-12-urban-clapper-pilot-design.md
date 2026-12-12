@@ -98,3 +98,8 @@ Automated tests for the booking rules (including two bookings for one size) and 
 - An SMS provider for OTP. Sending SMS in India needs DLT registration, so start this early.
 - The pilot market's location, and your commission rate.
 - A CA's view on GST (from the PRD).
+
+## Change on 2026-12-12: location is required
+
+Replaces the market-centre fallback. A shopper must share their location to see any piece; only shops within 5 km
+are shown (default 3 km), and a booking from farther than 5 km is refused by the server.
