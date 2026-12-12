@@ -2,6 +2,7 @@
 import { createClient } from '@supabase/supabase-js'
 import { config } from 'dotenv'
 import { createInterface } from 'node:readline/promises'
+import { Writable } from 'node:stream'
 
 config({ path: process.env.ENV_FILE ?? '.env.local', quiet: true })
 
@@ -11,9 +12,20 @@ async function main() {
 
   let password = process.env.ADMIN_PASSWORD
   if (!password) {
-    const rl = createInterface({ input: process.stdin, output: process.stdout })
-    password = await rl.question(`Password for ${email} (at least 8 characters, shown as you type): `)
+    // Ask, then stop echoing, so the password is not left on screen.
+    let hide = false
+    const output = new Writable({
+      write(chunk, _encoding, done) {
+        if (!hide) process.stdout.write(chunk)
+        done()
+      },
+    })
+    const rl = createInterface({ input: process.stdin, output, terminal: true })
+    const answer = rl.question(`Password for ${email} (at least 8 characters, hidden as you type): `)
+    hide = true
+    password = await answer
     rl.close()
+    process.stdout.write('\n')
   }
   if (password.length < 8) throw new Error('Password is too short.')
 

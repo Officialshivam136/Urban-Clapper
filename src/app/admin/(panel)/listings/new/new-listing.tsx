@@ -17,14 +17,18 @@ export function NewListing({ shops }: { shops: { id: string; name: string }[] })
     if (!file) return
     setReading(true)
     setPhoto({})
-    try {
-      const small = await resizeToJpeg(file)
+    const small = await resizeToJpeg(file).catch(() => null)
+    if (!small) {
+      setPhoto({ error: 'Could not open this photo. Use a JPEG or PNG.' })
+    } else {
       const form = new FormData()
       form.set('photo', small)
-      const result = await readPhoto(form)
-      setPhoto({ ...result, preview: URL.createObjectURL(small) })
-    } catch {
-      setPhoto({ error: 'Could not open this photo. Use a JPEG or PNG.' })
+      try {
+        const result = await readPhoto(form)
+        setPhoto({ ...result, preview: URL.createObjectURL(small) })
+      } catch {
+        setPhoto({ error: 'Could not upload the photo. Check your internet and choose it again.' })
+      }
     }
     setReading(false)
   }

@@ -26,7 +26,7 @@ export async function paymentAction(bookingId: string, form: FormData) {
   await run(async () => {
     const booking = await recordPayment(bookingId, reference)
     if (booking.status === 'cancelled') {
-      redirect(`/admin/bookings?message=${encodeURIComponent('Paid too late and the size is gone. Refund it below.')}`)
+      redirect(`/admin/bookings?message=${encodeURIComponent('This booking is closed, so the payment is on the refund list below.')}`)
     }
   })
 }

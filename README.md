@@ -1,4 +1,4 @@
-# URBAN CLAPPER (pilot)
+# URBAN CLAPPER
 
 Shoppers see clothes in nearby shops and book a piece for ₹99. One admin runs the shops, listings and bookings.
 Design and plan: `docs/superpowers/`.
@@ -35,20 +35,14 @@ Location needs HTTPS (or localhost), and like any phone location it can be faked
 | `SUPABASE_SERVICE_ROLE_KEY` | Secret key. Server only |
 | `ADMIN_EMAIL` | The one admin account |
 | `PAYMENT_LINK_URL` | The ₹99 payment link |
+| `SUPPORT_WHATSAPP` | Help number shown to shoppers |
 | `COMMISSION_PERCENT` | Share of the ₹99 kept by the platform (default 0) |
 | `ANTHROPIC_API_KEY` | For AI listing drafts. Without it the form is filled by hand |
 | `LISTING_MODEL` | Default `claude-opus-5-5`; `claude-haiku-5-5` is much cheaper. Compare both on real shop photos |
 
 ## Going live
 
-1. Create a Supabase project, then `npx supabase link` and `npx supabase db push`.
-2. In Supabase Auth: turn on phone sign-in with an SMS provider (in India this needs DLT registration),
-   and leave email sign-in on for the admin: only accounts made by `create-admin` can open the admin pages
-   (sign in at `/admin/login`). Keep the SMS rate limits low, because anyone can request a code. Do not turn on
-   Supabase CAPTCHA: the sign-in forms do not send a CAPTCHA token yet, so every sign-in would fail.
-3. Create the live admin from the live settings file (PowerShell: `$env:ENV_FILE='.env.production.local'; npm run create-admin`, then `Remove-Item Env:ENV_FILE`).
-4. Deploy to Vercel with the settings above.
-5. Check the refund steps in your payment app, and get a CA's view on GST.
+See [DEPLOY.md](DEPLOY.md).
 
 ## Each day
 

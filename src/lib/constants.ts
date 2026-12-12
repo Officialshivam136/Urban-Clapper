@@ -4,6 +4,7 @@ export const DEFAULT_RADIUS_KM = 3
 export const MIN_RADIUS_KM = 1
 export const MAX_RADIUS_KM = 5 // also the farthest a shopper can be from a shop to see or book its pieces
 export const STALE_DAYS = 14
+export const UNPAID_HOURS = 2 // matches expire_unpaid() in the database
 export const TIME_ZONE = 'Asia/Kolkata'
 
 export const CATEGORIES = ['winter_wear', 'summer_wear', 'ethnic', 'other'] as const

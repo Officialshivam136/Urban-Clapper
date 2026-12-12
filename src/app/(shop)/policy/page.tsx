@@ -1,5 +1,7 @@
 import Link from 'next/link'
 import { HangTag } from '@/components/art'
+import { HelpContact } from '@/components/help-contact'
+import { InstallCard } from '@/components/pwa'
 
 const STEPS = [
   ['Pick a piece and size', 'Look through shops near you and choose what you like.'],
@@ -28,6 +30,9 @@ export default function PolicyPage() {
       </ol>
       <h2>Refunds</h2>
       <p>₹99 books your piece and is part of the price. Full refund if the shop does not have it or does not answer. If you do not come before the hold ends, or you see it and do not buy, the ₹99 is not refunded. Unpaid bookings are released after 2 hours.</p>
+      <InstallCard />
+      <HelpContact />
+      <p><Link className="underline" href="/privacy">Privacy: what we keep and why</Link></p>
       <Link className="btn w-full" href="/">See what is nearby</Link>
     </div>
   )

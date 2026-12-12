@@ -1,6 +1,6 @@
 import { PageHead } from '@/components/page-head'
 import { requireAdmin } from '@/lib/auth'
-import { adminQueue, type AdminBooking } from '@/lib/admin-bookings'
+import { adminQueue, findBooking, type AdminBooking } from '@/lib/admin-bookings'
 import type { BookingAction } from '@/lib/bookings'
 import { BOOKING_AMOUNT, TIME_ZONE, label } from '@/lib/constants'
 import { payoutsOwed } from '@/lib/payouts'
@@ -57,9 +57,10 @@ function Section({ title, bookings, empty, children }: {
   )
 }
 
-export default async function BookingsAdminPage({ searchParams }: { searchParams: Promise<{ message?: string }> }) {
+export default async function BookingsAdminPage({ searchParams }: { searchParams: Promise<{ message?: string; code?: string }> }) {
   await requireAdmin()
-  const { message } = await searchParams
+  const { message, code } = await searchParams
+  const found = code ? await findBooking(code) : null
   const [queue, owed] = await Promise.all([adminQueue(), payoutsOwed()])
 
   return (
@@ -75,6 +76,22 @@ export default async function BookingsAdminPage({ searchParams }: { searchParams
         ))}
       </nav>
       {message && <p role="status" className="notice rise">{message}</p>}
+
+      <form className="flex gap-2">
+        <input className="field" name="code" placeholder="Booking code" aria-label="Booking code" defaultValue={code} maxLength={8} required />
+        <button className="btn-quiet shrink-0">Find</button>
+      </form>
+      {code && !found && <p className="text-muted">No booking has the code {code}.</p>}
+      {found && (
+        <Section title="Found" bookings={[found]}>
+          {b => (
+            <>
+              <p>Status: {label(b.status).replaceAll('_', ' ')}{b.payments && `. Payment ${b.payments.reference}`}</p>
+              {!b.payments && ['pending_payment', 'expired', 'cancelled'].includes(b.status) && <PaymentForm booking={b} />}
+            </>
+          )}
+        </Section>
+      )}
 
       <Section title="Waiting for the shop" bookings={queue.awaiting} empty="Nothing to confirm.">
         {b => (

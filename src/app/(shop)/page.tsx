@@ -9,6 +9,7 @@ import { EmptyRail } from '@/components/art'
 import { CategoryChips } from './category-chips'
 import { Filters } from './filters'
 import { Hero } from './hero'
+import { InstallCard } from '@/components/pwa'
 import { LocationBar } from './location-bar'
 import { LocationGate } from './location-gate'
 
@@ -16,7 +17,7 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
   const params = await searchParams
   const here = await userLocation()
   // No location, no products: what is for sale depends on where the shopper is.
-  if (!here) return <div className="space-y-4"><Hero /><LocationGate /></div>
+  if (!here) return <div className="space-y-4"><Hero /><InstallCard /><LocationGate /></div>
   const query = parseSearchParams(params, here)
   const results = await search(query)
   await logEvent('search')
@@ -25,6 +26,7 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
   return (
     <div className="space-y-4">
       {searching ? <h1>Search</h1> : <Hero />}
+      <InstallCard />
       <LocationBar />
       <CategoryChips query={query} />
       <Filters query={query} openRequested={searching} />

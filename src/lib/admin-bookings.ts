@@ -43,3 +43,10 @@ export async function adminQueue() {
     refunds,
   }
 }
+
+/** Any booking, open or closed, by the code the shopper writes on the payment. */
+export async function findBooking(code: string): Promise<AdminBooking | null> {
+  const { data, error } = await db().from('bookings').select(COLUMNS).eq('code', code.trim().toUpperCase()).maybeSingle()
+  if (error) throw new Error(error.message)
+  return data as unknown as AdminBooking | null
+}
