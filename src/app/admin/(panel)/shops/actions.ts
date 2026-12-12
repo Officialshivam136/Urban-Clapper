@@ -2,9 +2,8 @@
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { requireAdmin } from '@/lib/auth'
-import { saveShop, shopSchema } from '@/lib/shops'
-
-export type ShopFormState = { error?: string; values?: Record<string, string> }
+import type { ShopFormState } from '@/components/shop-form'
+import { saveShop, setShopStatus, shopSchema } from '@/lib/shops'
 
 export async function saveShopAction(_prev: ShopFormState, form: FormData): Promise<ShopFormState> {
   await requireAdmin()
@@ -14,4 +13,10 @@ export async function saveShopAction(_prev: ShopFormState, form: FormData): Prom
   await saveShop(parsed.data, values.id || undefined)
   revalidatePath('/admin/shops')
   redirect('/admin/shops')
+}
+
+export async function approveShopAction(id: string) {
+  await requireAdmin()
+  await setShopStatus(id, 'live')
+  revalidatePath('/admin/shops')
 }

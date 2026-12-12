@@ -38,6 +38,9 @@ export const saveShop = (input: ShopInput, id?: string) =>
     (id ? db().from('shops').update(input).eq('id', id) : db().from('shops').insert(input)).select().single(),
   )
 
+export const setShopStatus = (id: string, status: Shop['status']) =>
+  must<Shop>(db().from('shops').update({ status }).eq('id', id).select().single())
+
 export const listShops = () => must<Shop[]>(db().from('shops').select('*').order('name'))
 
 export async function getShop(id: string): Promise<Shop | null> {

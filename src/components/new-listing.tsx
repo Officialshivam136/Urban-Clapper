@@ -4,9 +4,16 @@ import { Icon } from '@/components/art'
 import { KeptForm } from '@/components/kept-form'
 import { ListingFields } from '@/components/listing-fields'
 import { resizeToJpeg } from '@/lib/resize-image'
-import { publishAction, readPhoto, type PhotoState } from '../actions'
+import type { Draft } from '@/lib/ai/draft-listing'
 
-export function NewListing({ shops }: { shops: { id: string; name: string }[] }) {
+export type PhotoState = { imagePath?: string; draft?: Draft | null; error?: string }
+type Props = {
+  shops: { id: string; name: string }[]
+  readPhoto: (form: FormData) => Promise<PhotoState>
+  publishAction: (prev: { error?: string }, form: FormData) => Promise<{ error?: string }>
+}
+
+export function NewListing({ shops, readPhoto, publishAction }: Props) {
   const [photo, setPhoto] = useState<PhotoState & { preview?: string }>({})
   const [reading, setReading] = useState(false)
   const [shopId, setShopId] = useState(shops[0]?.id ?? '')
@@ -34,11 +41,11 @@ export function NewListing({ shops }: { shops: { id: string; name: string }[] })
 
   return (
     <div className="space-y-3">
-      <label className="label">Shop
+      {shops.length > 1 && <label className="label">Shop
         <select className="field font-normal" value={shopId} onChange={e => setShopId(e.target.value)}>
           {shops.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
         </select>
-      </label>
+      </label>}
       <label className="flex cursor-pointer flex-col items-center gap-2 rounded-xl border-2 border-dashed border-rani/50 bg-rani/5 p-6 text-center font-semibold has-focus-visible:outline-3 has-focus-visible:outline-rani">
         <span className={`flex size-14 items-center justify-center rounded-full bg-rani text-white ${reading ? 'pulse' : ''}`}><Icon name="camera" className="size-7" /></span>
         {photo.imagePath ? 'Choose a different photo' : 'Take or choose a photo of one piece'}

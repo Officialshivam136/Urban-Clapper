@@ -58,6 +58,13 @@ Code ban chuka hai (`/api/sms-hook`). MSG91 ke asli account ke saath abhi test n
 - [ ] **Aap:** "Generate secret" dabaiye. Wo `v1,whsec_...` wali value Vercel me `SEND_SMS_HOOK_SECRET` me daaliye aur hook save kariye.
 - [ ] **Main:** Dobara deploy karunga, taaki nayi settings lag jayein.
 
+## Dukaandaar khud kaise judega
+
+- Dukaandaar ko link bhejiye: `https://<aapka-address>/seller` (app ke Help page par bhi "List your shop" hai).
+- Wo apni dukaan ke WhatsApp number se OTP login karta hai, dukaan register karta hai, aur photo daalta hai.
+- Aap admin me Shops kholkar **Approve** dabate hain. Uske baad hi customer ko dukaan dikhti hai.
+- Jo dukaan aapne admin se jodi hai, usme wahi number daaliye jo dukaandaar ka hai. Us number se login karne wala hi dukaan sambhal sakta hai.
+
 ## Step 5: Admin aur asli data
 
 - [ ] **Aap:** `.env.production.local` file me upar wali settings daaliye (git me nahi jaati), phir ye chalaiye aur lamba, naya password rakhiye:

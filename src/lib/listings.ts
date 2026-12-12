@@ -81,9 +81,10 @@ export async function updateListing(id: string, input: z.input<typeof editSchema
   await editBookableListing(id, details)
 }
 
-export const listListings = () =>
-  must<AdminListing[]>(
-    db().from('listings')
-      .select('*, shops(name, whatsapp_number), listing_sizes(size, status), listing_images(storage_path)')
-      .neq('status', 'removed').order('created_at', { ascending: false }),
-  )
+/** Every piece that is not removed, or only those of the given shops. */
+export function listListings(shopIds?: string[]) {
+  const query = db().from('listings')
+    .select('*, shops(name, whatsapp_number), listing_sizes(size, status), listing_images(storage_path)')
+    .neq('status', 'removed').order('created_at', { ascending: false })
+  return must<AdminListing[]>(shopIds ? query.in('shop_id', shopIds) : query)
+}

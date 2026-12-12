@@ -1,4 +1,6 @@
+import Link from 'next/link'
 import { PageHead } from '@/components/page-head'
+import { listShops } from '@/lib/shops'
 import { requireAdmin } from '@/lib/auth'
 import { adminQueue, findBooking, type AdminBooking } from '@/lib/admin-bookings'
 import type { BookingAction } from '@/lib/bookings'
@@ -59,6 +61,7 @@ function Section({ title, bookings, empty, children }: {
 
 export default async function BookingsAdminPage({ searchParams }: { searchParams: Promise<{ message?: string; code?: string }> }) {
   await requireAdmin()
+  const waiting = (await listShops()).filter(shop => shop.status === 'pending').length
   const { message, code } = await searchParams
   const found = code ? await findBooking(code) : null
   const [queue, owed] = await Promise.all([adminQueue(), payoutsOwed()])
@@ -66,6 +69,7 @@ export default async function BookingsAdminPage({ searchParams }: { searchParams
   return (
     <>
       <PageHead title="Bookings" sub="Oldest first. Start with what waits on the shop." />
+      {waiting > 0 && <p className="notice"><Link className="underline" href="/admin/shops">{waiting === 1 ? '1 new shop is' : `${waiting} new shops are`} waiting for approval</Link></p>}
       <nav aria-label="Jump to" className="grid grid-cols-4 gap-2">
         {([['To confirm', queue.awaiting.length, 'waiting'], ['Unpaid', queue.unpaid.length, 'waiting'],
           ['On hold', queue.confirmed.length, 'held'], ['Refunds', queue.refunds.length, 'refunds']] as const).map(([name, count, to], i) => (

@@ -1,10 +1,18 @@
 'use client'
 import { useActionState, useState } from 'react'
 import type { Shop } from '@/lib/shops'
-import { saveShopAction, type ShopFormState } from './actions'
 
-export function ShopForm({ shop }: { shop?: Shop }) {
-  const [state, action, pending] = useActionState(saveShopAction, {} as ShopFormState)
+export type ShopFormState = { error?: string; values?: Record<string, string> }
+
+type Props = {
+  shop?: Shop
+  save: (prev: ShopFormState, form: FormData) => Promise<ShopFormState>
+  /** The shopkeeper's own form has no number (they signed in with it) and no status (the admin approves). */
+  own?: boolean
+}
+
+export function ShopForm({ shop, save, own }: Props) {
+  const [state, action, pending] = useActionState(save, {} as ShopFormState)
   const value = (key: keyof Shop) => state.values?.[key] ?? String(shop?.[key] ?? '')
   const [location, setLocation] = useState({ lat: value('lat'), lng: value('lng') })
   const [note, setNote] = useState('')
@@ -33,7 +41,7 @@ export function ShopForm({ shop }: { shop?: Shop }) {
       {shop && <input type="hidden" name="id" value={shop.id} />}
       {input('name', 'Shop name', { required: true })}
       {input('owner_name', 'Owner name', { required: true })}
-      {input('whatsapp_number', 'WhatsApp number', { required: true, inputMode: 'tel' })}
+      {!own && input('whatsapp_number', 'WhatsApp number', { required: true, inputMode: 'tel' })}
       {input('address', 'Address', { required: true })}
       {input('hours', 'Hours', { placeholder: '10am - 9pm, closed Tuesday' })}
       <div className="grid grid-cols-2 gap-3">
@@ -53,14 +61,14 @@ export function ShopForm({ shop }: { shop?: Shop }) {
         Shop delivers
       </label>
       {input('delivery_radius_km', 'Delivers up to (km)', { inputMode: 'decimal' })}
-      <label className="label">Status
+      {!own && <label className="label">Status
         <select className="field font-normal" name="status" defaultValue={value('status') || 'pending'}>
           <option value="pending">Pending (hidden)</option>
           <option value="live">Live</option>
           <option value="paused">Paused (hidden)</option>
         </select>
-      </label>
-      <button className="btn w-full" disabled={pending}>{pending ? 'Saving…' : 'Save shop'}</button>
+      </label>}
+      <button className="btn w-full" disabled={pending}>{pending ? 'Saving…' : own && !shop ? 'Send for approval' : 'Save shop'}</button>
     </form>
   )
 }

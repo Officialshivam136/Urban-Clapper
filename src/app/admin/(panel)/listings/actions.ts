@@ -1,14 +1,14 @@
 'use server'
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
-import { draftListing, type Draft } from '@/lib/ai/draft-listing'
+import type { PhotoState } from '@/components/new-listing'
+import { draftListing } from '@/lib/ai/draft-listing'
 import { requireAdmin } from '@/lib/auth'
 import { BookingError, removeListing, setSizeStatus } from '@/lib/bookings'
 import type { Size } from '@/lib/constants'
 import { confirmShopListings } from '@/lib/dashboard'
 import { editSchema, listingSchema, publishListing, updateListing, uploadPhoto } from '@/lib/listings'
 
-export type PhotoState = { imagePath?: string; draft?: Draft | null; error?: string }
 
 export async function readPhoto(form: FormData): Promise<PhotoState> {
   await requireAdmin()

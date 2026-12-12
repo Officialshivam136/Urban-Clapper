@@ -33,6 +33,11 @@ export default function PolicyPage() {
       <InstallCard />
       <HelpContact />
       <p><Link className="underline" href="/privacy">Privacy: what we keep and why</Link></p>
+      <div className="panel space-y-2">
+        <p className="font-semibold">Do you run a shop?</p>
+        <p className="text-sm text-muted">Add your shop and your pieces, so people nearby can find them.</p>
+        <Link className="btn-quiet" href="/seller">List your shop</Link>
+      </div>
       <Link className="btn w-full" href="/">See what is nearby</Link>
     </div>
   )
