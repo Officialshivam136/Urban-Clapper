@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { HangTag } from '../art'
+import { HangTag } from '@/components/art'
 
 const STEPS = [
   ['Pick a piece and size', 'Look through shops near you and choose what you like.'],

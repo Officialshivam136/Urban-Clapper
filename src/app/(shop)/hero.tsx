@@ -1,4 +1,4 @@
-import { HangTag } from './art'
+import { HangTag } from '@/components/art'
 
 export function Hero() {
   return (

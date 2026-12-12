@@ -76,3 +76,8 @@
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; animation-delay: 0ms !important; transition: none !important; }
   .splash { display: none; }
 }
+
+@keyframes grow { from { width: 0; } }
+@layer components {
+  .grow-bar { animation: grow 0.7s ease-out 0.2s backwards; }
+}

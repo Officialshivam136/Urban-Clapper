@@ -2,7 +2,7 @@ import Link from 'next/link'
 import type { SearchQuery } from '@/lib/browse'
 import { CATEGORIES, label } from '@/lib/constants'
 import { browseHref } from '@/lib/ui'
-import { Icon } from './art'
+import { Icon } from '@/components/art'
 
 export function CategoryChips({ query }: { query: SearchQuery }) {
   return (

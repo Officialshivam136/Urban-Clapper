@@ -4,7 +4,7 @@ import { bookingsFor, type BookingView } from '@/lib/booking-view'
 import { expireUnpaid, type BookingStatus } from '@/lib/bookings'
 import { BOOKING_AMOUNT, TIME_ZONE, label } from '@/lib/constants'
 import { bookingSteps } from '@/lib/ui'
-import { EmptyRail } from '../art'
+import { EmptyRail } from '@/components/art'
 import { Progress } from './progress'
 
 const STATUS: Record<BookingStatus, string> = {

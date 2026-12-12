@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { ListingFields } from '@/components/listing-fields'
+import { PageHead } from '@/components/page-head'
 import { requireAdmin } from '@/lib/auth'
 import { STALE_DAYS, label } from '@/lib/constants'
 import { listListings, photoUrl, type AdminListing } from '@/lib/listings'
@@ -27,30 +28,37 @@ export default async function ListingsPage({ searchParams }: { searchParams: Pro
   const listings = await listListings()
   return (
     <>
-      <div className="flex items-center justify-between">
-        <h1>Listings</h1>
+      <PageHead title="Listings" sub={`${listings.length} piece${listings.length === 1 ? '' : 's'}`}>
         <Link className="btn" href="/admin/listings/new">Add a piece</Link>
-      </div>
+      </PageHead>
       {message && <p role="status" className="notice">{message}</p>}
-      {freshness(listings).map(shop => (
-        <div key={shop.id} className="flex flex-wrap items-center gap-2">
-          <strong className="mr-auto">{shop.name}</strong>
-          <a className="btn-quiet" href={waLink(shop.phone, stillAvailableMessage(shop.pieces))} target="_blank" rel="noreferrer">Ask what is sold</a>
-          <form action={stillHereAction.bind(null, shop.id)}><button className="btn-quiet">Rest are still available</button></form>
-        </div>
-      ))}
+      {freshness(listings).length > 0 && (
+        <details className="panel rise">
+          <summary className="min-h-11 cursor-pointer py-2 font-semibold">Check stock with shops ({freshness(listings).length})</summary>
+          <ul className="divide-y divide-line">
+            {freshness(listings).map(shop => (
+              <li key={shop.id} className="flex flex-wrap items-center gap-2 py-3">
+                <strong className="w-full">{shop.name}</strong>
+                <a className="btn-quiet" href={waLink(shop.phone, stillAvailableMessage(shop.pieces))} target="_blank" rel="noreferrer">Ask what is sold</a>
+                <form action={stillHereAction.bind(null, shop.id)}><button className="btn-quiet">Rest are still available</button></form>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
       {listings.length === 0 && <p>No pieces yet. Add one from a shop photo.</p>}
       <ul className="space-y-3">
-        {listings.map(listing => (
-          <li key={listing.id} className="panel space-y-3">
+        {listings.map((listing, i) => (
+          <li key={listing.id} className="panel rise space-y-3" style={{ '--i': i } as React.CSSProperties}>
             <div className="flex gap-3">
               {listing.listing_images[0] && (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={photoUrl(listing.listing_images[0].storage_path)} alt="" className="size-20 rounded-md object-cover" />
+                <img src={photoUrl(listing.listing_images[0].storage_path)} alt="" loading="lazy" className="h-28 w-21 shrink-0 rounded-lg object-cover" />
               )}
               <div>
                 <h2>{listing.title}</h2>
-                <p className="text-muted">{listing.shops.name}, ₹{listing.price}</p>
+                <p className="text-muted">{listing.shops.name}</p>
+                <p className="my-1"><span className="tag">₹{listing.price}</span></p>
                 {ageDays(listing) > 10 && (
                   <p className="notice">
                     {ageDays(listing) >= STALE_DAYS ? 'Hidden from shoppers: not confirmed for 14 days.' : 'Ask the shop: it will be hidden soon.'}

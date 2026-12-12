@@ -1,4 +1,5 @@
 import { notFound } from 'next/navigation'
+import { PageHead } from '@/components/page-head'
 import { requireAdmin } from '@/lib/auth'
 import { getShop } from '@/lib/shops'
 import { ShopForm } from '../shop-form'
@@ -10,8 +11,8 @@ export default async function ShopPage({ params }: { params: Promise<{ id: strin
   if (id !== 'new' && !shop) notFound()
   return (
     <>
-      <h1>{shop ? shop.name : 'Add shop'}</h1>
-      <ShopForm shop={shop ?? undefined} />
+      <PageHead title={shop ? shop.name : 'Add shop'} />
+      <div className="panel rise" style={{ '--i': 2 } as React.CSSProperties}><ShopForm shop={shop ?? undefined} /></div>
     </>
   )
 }

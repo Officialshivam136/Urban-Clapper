@@ -1,3 +1,4 @@
+import { PageHead } from '@/components/page-head'
 import { requireAdmin } from '@/lib/auth'
 import { adminQueue, type AdminBooking } from '@/lib/admin-bookings'
 import type { BookingAction } from '@/lib/bookings'
@@ -35,12 +36,16 @@ function Section({ title, bookings, empty, children }: {
 }) {
   if (bookings.length === 0 && !empty) return null
   return (
-    <section className="space-y-2">
+    <section id={title.split(' ')[0].toLowerCase()} className="scroll-mt-20 space-y-2">
       <h2>{title} ({bookings.length})</h2>
       {bookings.length === 0 && <p className="text-muted">{empty}</p>}
-      {bookings.map(b => (
-        <div key={b.id} className="panel space-y-2">
-          <p><strong className="font-display tracking-widest">{b.code}</strong> {b.listings.title}, size {label(b.size)}, ₹{b.price}</p>
+      {bookings.map((b, i) => (
+        <div key={b.id} className="panel rise space-y-2" style={{ '--i': i } as React.CSSProperties}>
+          <p className="flex flex-wrap items-center gap-2">
+            <strong className="rounded-md bg-ink px-2 py-0.5 font-display tracking-widest text-white">{b.code}</strong>
+            <span className="mr-auto font-semibold">{b.listings.title}, size {label(b.size)}</span>
+            <span className="tag">₹{b.price}</span>
+          </p>
           <p className="text-muted">
             {b.shops.name}. {b.shoppers.name} {b.shoppers.phone}. Booked {time(b.created_at)}.
             {b.mode === 'delivery' && <> Deliver to: {b.delivery_address}</>}
@@ -59,8 +64,17 @@ export default async function BookingsAdminPage({ searchParams }: { searchParams
 
   return (
     <>
-      <h1>Bookings</h1>
-      {message && <p role="status" className="notice">{message}</p>}
+      <PageHead title="Bookings" sub="Oldest first. Start with what waits on the shop." />
+      <nav aria-label="Jump to" className="grid grid-cols-4 gap-2">
+        {([['To confirm', queue.awaiting.length, 'waiting'], ['Unpaid', queue.unpaid.length, 'waiting'],
+          ['On hold', queue.confirmed.length, 'held'], ['Refunds', queue.refunds.length, 'refunds']] as const).map(([name, count, to], i) => (
+          <a key={name} href={`#${to}`} className={`chip rise min-w-0 text-center leading-tight ${count ? 'border-rani' : ''}`} style={{ '--i': i } as React.CSSProperties}>
+            <span className={`font-display text-2xl ${count ? 'text-rani' : 'text-muted'}`}>{count}</span>
+            {name}
+          </a>
+        ))}
+      </nav>
+      {message && <p role="status" className="notice rise">{message}</p>}
 
       <Section title="Waiting for the shop" bookings={queue.awaiting} empty="Nothing to confirm.">
         {b => (
