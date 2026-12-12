@@ -5,12 +5,13 @@ import { checkCode, sendCode, type LoginState } from './actions'
 export function LoginForm({ returnTo }: { returnTo: string }) {
   const [sent, send, sending] = useActionState(sendCode, { step: 'phone' } as LoginState)
   const [checked, check, checking] = useActionState(checkCode, { step: 'code' } as LoginState)
-  const [editing, setEditing] = useState(false)
+  // Holds the send being corrected, so a new code closes the number form by itself.
+  const [editedAt, setEditedAt] = useState<number>()
+  const editing = editedAt !== undefined && editedAt === sent.sentAt
   const [wait, setWait] = useState(0)
 
   useEffect(() => {
     if (!sent.sentAt) return
-    setEditing(false)
     const tick = () => setWait(Math.max(0, 30 - Math.floor((Date.now() - sent.sentAt!) / 1000)))
     tick()
     const timer = setInterval(tick, 1000)
@@ -45,7 +46,7 @@ export function LoginForm({ returnTo }: { returnTo: string }) {
       </form>
       <form action={send} className="flex justify-between gap-3">
         <input type="hidden" name="phone" value={sent.phone} />
-        <button type="button" className="underline" onClick={() => setEditing(true)}>Change number</button>
+        <button type="button" className="underline" onClick={() => setEditedAt(sent.sentAt)}>Change number</button>
         <button className="underline disabled:no-underline disabled:text-muted" disabled={wait > 0 || sending}>
           {wait > 0 ? `Resend in ${wait}s` : 'Resend code'}
         </button>

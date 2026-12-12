@@ -1,36 +1,50 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# URBAN CLAPPER (pilot)
 
-## Getting Started
+Shoppers see clothes in nearby shops and book a piece for ₹99. One admin runs the shops, listings and bookings.
+Design and plan: `docs/superpowers/`.
 
-First, run the development server:
+## Run it locally
 
-```bash
+Needs Node 24 and Docker.
+
+```sh
+npm install
+npx supabase start          # prints the local URL and keys
+cp .env.example .env.local  # fill it in; also copy to .env.test.local
+npm run create-admin
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Local test phone numbers: `9999900001` and `9999900002`, code `123456`. No SMS is sent.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+`npm test` runs against the local database and **wipes its data and accounts**. Run `npm run create-admin` again afterwards.
+Never point `.env.test.local` at a real project.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Settings
 
-## Learn More
+| Variable | What it is |
+|---|---|
+| `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase project URL and public key |
+| `SUPABASE_SERVICE_ROLE_KEY` | Secret key. Server only |
+| `ADMIN_EMAIL` | The one admin account |
+| `PAYMENT_LINK_URL` | The ₹99 payment link |
+| `MARKET_LAT`, `MARKET_LNG` | Centre of the pilot market |
+| `COMMISSION_PERCENT` | Share of the ₹99 kept by the platform (default 0) |
+| `ANTHROPIC_API_KEY` | For AI listing drafts. Without it the form is filled by hand |
+| `LISTING_MODEL` | Default `claude-opus-5-5`; `claude-haiku-5-5` is much cheaper. Compare both on real shop photos |
 
-To learn more about Next.js, take a look at the following resources:
+## Going live
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+1. Create a Supabase project, then `npx supabase link` and `npx supabase db push`.
+2. In Supabase Auth: turn on phone sign-in with an SMS provider (in India this needs DLT registration),
+   Leave email sign-in on for the admin; only accounts made by `create-admin` can open the admin pages. Turn on CAPTCHA and keep SMS rate limits low,
+   because anyone can request a code.
+3. `ENV_FILE=.env.production.local npm run create-admin`
+4. Deploy to Vercel with the settings above.
+5. Check the refund steps in your payment app, and get a CA's view on GST.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Each day
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+1. **Bookings:** record payments, ask shops on WhatsApp, mark their answer, send refunds.
+2. **Listings:** add new photos; use "Ask what is sold" for each shop. A piece not confirmed for 14 days is hidden.
+3. **Numbers:** review the week.
