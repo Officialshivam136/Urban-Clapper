@@ -1,18 +1,17 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { db, must } from '@/lib/db'
+import type { Item } from '@/lib/filters'
 import { MARKET, anonClient, daysAgo, north, resetDb, seedListing, seedShop } from './helpers'
 
 const params = { p_lat: MARKET.lat, p_lng: MARKET.lng, p_radius_km: 3 }
-const search = (extra: Record<string, unknown> = {}) =>
-  must(db().rpc('search_listings', { ...params, ...extra })) as Promise<{ distance_km: number; listing_id: string }[]>
+const search = () => must<Item[]>(db().rpc('search_listings', params))
 
 beforeEach(resetDb)
 
 describe('search_listings', () => {
   it('returns live shops within the radius, nearest first', async () => {
     for (const km of [2, 5, 0.5]) await seedListing((await seedShop(north(km))).id)
-    const rows = await search()
-    expect(rows.map(r => Math.round(r.distance_km * 10) / 10)).toEqual([0.5, 2])
+    expect((await search()).map(r => Math.round(r.distance_km * 10) / 10)).toEqual([0.5, 2])
   })
 
   it('hides pending and paused shops, draft and removed listings', async () => {
@@ -37,18 +36,17 @@ describe('search_listings', () => {
     expect(await search()).toHaveLength(1)
   })
 
-  it('with a size filter requires that size to be available', async () => {
-    await seedListing((await seedShop()).id, { sizes: { M: 'sold', L: 'available' } })
-    expect(await search({ p_size: 'M' })).toEqual([])
-    expect(await search({ p_size: 'L' })).toHaveLength(1)
+  it('describes each piece for filtering, with only the sizes that can be booked', async () => {
+    await seedListing((await seedShop()).id, { sizes: { M: 'sold', L: 'available' }, fabric: 'wool', occasion: 'casual' })
+    expect(await search()).toMatchObject([
+      { item_type: 'sweater', audience: 'men', colour: 'maroon', fabric: 'wool', occasion: 'casual', sizes: ['L'], delivers_here: false },
+    ])
   })
 
-  it('filters by category, audience, colour and price', async () => {
-    await seedListing((await seedShop()).id)
-    expect(await search({ p_category: 'winter_wear', p_audience: 'men', p_colour: 'maroon', p_min: 700, p_max: 800 })).toHaveLength(1)
-    for (const miss of [{ p_category: 'ethnic' }, { p_audience: 'kids' }, { p_colour: 'blue' }, { p_min: 800 }, { p_max: 700 }]) {
-      expect(await search(miss)).toEqual([])
-    }
+  it('says whether the shop delivers as far as the shopper', async () => {
+    await seedListing((await seedShop({ ...north(2), delivers: true, delivery_radius_km: 3 })).id)
+    await seedListing((await seedShop({ ...north(2.5), delivers: true, delivery_radius_km: 1 })).id)
+    expect((await search()).map(r => r.delivers_here)).toEqual([true, false])
   })
 
   it('blocks anonymous access', async () => {

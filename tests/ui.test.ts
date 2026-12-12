@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { parseSearchParams } from '@/lib/browse'
-import { bookingSteps, browseHref } from '@/lib/ui'
+import { bookingSteps } from '@/lib/ui'
 import { isLocalSupabase } from '../scripts/local-only'
 
 describe('bookingSteps', () => {
@@ -20,18 +19,6 @@ describe('bookingSteps', () => {
     for (const status of ['expired', 'cancelled', 'not_available', 'not_bought', 'no_show'] as const) {
       expect(bookingSteps(status, 'pickup')).toBeNull()
     }
-  })
-})
-
-describe('browseHref', () => {
-  const here = { lat: 26.8467, lng: 80.9462 }
-  it('changes the category and keeps the other choices, without putting the location in the address', () => {
-    const query = parseSearchParams({ audience: 'women', radius: '5', category: 'ethnic' }, here)
-    expect(browseHref(query, 'winter_wear')).toBe('/?category=winter_wear&audience=women&radius=5')
-    expect(browseHref(query, undefined)).toBe('/?audience=women&radius=5')
-  })
-  it('is the plain home page when nothing is chosen', () => {
-    expect(browseHref(parseSearchParams({}, here), undefined)).toBe('/')
   })
 })
 

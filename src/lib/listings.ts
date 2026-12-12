@@ -1,32 +1,48 @@
 import 'server-only'
 import { z } from 'zod'
-import { AUDIENCES, CATEGORIES, COLOURS, SIZES, type Audience, type Category, type Colour, type Size } from './constants'
+import { COLOURS, type Colour } from './constants'
+import { AUDIENCES, FABRICS, ITEM_TYPES, OCCASIONS, SIZES, TYPES, sizesFor, type Audience, type ItemType, type Size } from './taxonomy'
 import { editBookableListing } from './bookings'
 import { db, must } from './db'
 
+// An empty choice in the form means "not said".
+const optional = <T extends readonly [string, ...string[]]>(values: T) =>
+  z.preprocess(v => (v === '' || v === undefined ? null : v), z.enum(values).nullable())
+
 const fields = {
   title: z.string().trim().min(1, 'Enter a title.').max(80, 'Keep the title under 80 characters.'),
-  category: z.enum(CATEGORIES, 'Pick a category.'),
+  item_type: z.enum(ITEM_TYPES, 'Pick what it is.'),
   audience: z.enum(AUDIENCES, 'Pick who it is for.'),
   colour: z.enum(COLOURS, 'Pick a colour.'),
   price: z.coerce.number('Enter a price.').int('Use whole rupees.').min(99, 'The price must be ₹99 or more.').max(1_000_000),
+  fabric: optional(FABRICS),
+  occasion: optional(OCCASIONS),
 }
-export const editSchema = z.object(fields)
+
+const fitsAudience = ({ item_type, audience }: { item_type: ItemType; audience: Audience }) => TYPES[item_type].for.includes(audience)
+const WRONG_AUDIENCE = { message: 'That type is not sold for this shopper. Pick another.', path: ['item_type'] }
+
+export const editSchema = z.object(fields).refine(fitsAudience, WRONG_AUDIENCE)
 export const listingSchema = z.object({
   ...fields,
   shopId: z.uuid('Pick a shop.'),
   sizes: z.array(z.enum(SIZES)).min(1, 'Pick at least one size.').transform(s => [...new Set(s)]),
   imagePath: z.string().regex(/^[0-9a-f-]{36}\.jpg$/, 'Upload the photo again.'),
-})
+}).refine(fitsAudience, WRONG_AUDIENCE).refine(
+  v => v.sizes.every(size => sizesFor(v.item_type, v.audience).includes(size)),
+  { message: 'Those sizes do not match this type. Pick them again.', path: ['sizes'] },
+)
 
 export type ListingRow = {
   id: string
   shop_id: string
   title: string
-  category: Category
+  item_type: ItemType
   audience: Audience
   colour: Colour
   price: number
+  fabric: (typeof FABRICS)[number] | null
+  occasion: (typeof OCCASIONS)[number] | null
   status: 'draft' | 'live' | 'removed'
   last_confirmed_at: string
   created_at: string

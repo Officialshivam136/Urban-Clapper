@@ -1,6 +1,4 @@
-import type { SearchQuery } from './browse'
 import type { BookingMode, BookingStatus } from './bookings'
-import { DEFAULT_RADIUS_KM, type Category } from './constants'
 
 export type Step = { name: string; state: 'done' | 'now' | 'todo' }
 
@@ -13,15 +11,4 @@ export function bookingSteps(status: BookingStatus, mode: BookingMode): Step[] |
     name,
     state: i < reached ? 'done' : i === reached ? 'now' : 'todo',
   }))
-}
-
-/** The browse address with a different category and everything else unchanged. */
-export function browseHref(query: SearchQuery, category: Category | undefined) {
-  const params = new URLSearchParams()
-  const entries = {
-    category, audience: query.audience, colour: query.colour, size: query.size, min: query.min, max: query.max,
-    radius: query.radiusKm === DEFAULT_RADIUS_KM ? undefined : query.radiusKm,
-  }
-  for (const [key, value] of Object.entries(entries)) if (value !== undefined) params.set(key, String(value))
-  return params.size ? `/?${params}` : '/'
 }

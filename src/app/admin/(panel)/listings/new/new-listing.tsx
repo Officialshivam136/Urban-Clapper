@@ -1,8 +1,8 @@
 'use client'
 import { useActionState, useState } from 'react'
 import { Icon } from '@/components/art'
+import { KeptForm } from '@/components/kept-form'
 import { ListingFields } from '@/components/listing-fields'
-import { SIZES, label } from '@/lib/constants'
 import { resizeToJpeg } from '@/lib/resize-image'
 import { publishAction, readPhoto, type PhotoState } from '../actions'
 
@@ -10,7 +10,6 @@ export function NewListing({ shops }: { shops: { id: string; name: string }[] })
   const [photo, setPhoto] = useState<PhotoState & { preview?: string }>({})
   const [reading, setReading] = useState(false)
   const [shopId, setShopId] = useState(shops[0]?.id ?? '')
-  const [sizes, setSizes] = useState<string[]>([])
   const [published, publish, publishing] = useActionState(publishAction, {} as { error?: string })
 
   async function choose(file: File | undefined) {
@@ -50,28 +49,16 @@ export function NewListing({ shops }: { shops: { id: string; name: string }[] })
 
       {photo.imagePath && (
         // A new key per photo resets the form to that photo's draft.
-        <form key={photo.imagePath} action={publish} className="space-y-3">
+        <KeptForm key={photo.imagePath} action={publish} className="space-y-3">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={photo.preview} alt="Chosen piece" className="rise mx-auto max-h-72 rounded-xl" />
           {!photo.draft && <p className="notice">Could not read the photo, fill in by hand.</p>}
           {published.error && <p role="alert" className="error">{published.error}</p>}
           <input type="hidden" name="shopId" value={shopId} />
           <input type="hidden" name="imagePath" value={photo.imagePath} />
-          <ListingFields values={photo.draft ?? {}} />
-          <fieldset>
-            <legend className="label">Sizes in the shop</legend>
-            <div className="flex flex-wrap gap-2">
-              {SIZES.map(size => (
-                <label key={size} className="flex min-h-11 items-center gap-1 rounded-md border border-line bg-white px-3">
-                  <input type="checkbox" name="sizes" value={size} checked={sizes.includes(size)}
-                    onChange={e => setSizes(e.target.checked ? [...sizes, size] : sizes.filter(s => s !== size))} />
-                  {label(size)}
-                </label>
-              ))}
-            </div>
-          </fieldset>
+          <ListingFields values={photo.draft ?? {}} withSizes />
           <button className="btn w-full" disabled={publishing}>{publishing ? 'Publishing…' : 'Publish'}</button>
-        </form>
+        </KeptForm>
       )}
     </div>
   )

@@ -51,6 +51,17 @@ export default async function ListingPage({ params }: Props) {
         {shop.delivers && <p>Shop delivers up to {shop.delivery_radius_km} km.</p>}
       </div>
 
+      <dl className="panel grid grid-cols-2 gap-x-3 gap-y-2 text-sm">
+        {([['For', listing.audience], ['Type', listing.item_type], ['Colour', listing.colour], ['Fabric', listing.fabric], ['Occasion', listing.occasion]] as const)
+          .filter(([, value]) => value)
+          .map(([name, value]) => (
+            <div key={name}>
+              <dt className="text-muted">{name}</dt>
+              <dd className="font-semibold">{label(value!)}</dd>
+            </div>
+          ))}
+      </dl>
+
       {open.length === 0 ? (
         <p className="notice">Every size is taken right now. <Link className="underline" href="/">See other pieces</Link></p>
       ) : (

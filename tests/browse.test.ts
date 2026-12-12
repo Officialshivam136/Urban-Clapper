@@ -11,13 +11,6 @@ describe('parseSearchParams', () => {
     expect([undefined, '', 'abc', '0', '25', '4'].map(radius => parseSearchParams({ radius }, here).radiusKm))
       .toEqual([3, 3, 3, 1, 5, 4])
   })
-  it('drops unknown filter values and non-numbers', () => {
-    const query = parseSearchParams({ category: 'hats', audience: 'men', colour: 'wine', size: 'HUGE', min: 'cheap', max: '-5' }, here)
-    expect(query).toEqual({ ...here, radiusKm: 3, audience: 'men' })
-  })
-  it('swaps min and max when reversed', () => {
-    expect(parseSearchParams({ min: '900', max: '200' }, here)).toMatchObject({ min: 200, max: 900 })
-  })
 })
 
 describe('distanceKm', () => {

@@ -1,33 +1,27 @@
 import 'server-only'
 import type { SearchQuery } from './browse'
 import { expireUnpaid } from './bookings'
-import { STALE_DAYS, type Size } from './constants'
+import { STALE_DAYS } from './constants'
+import type { Item } from './filters'
+import type { Audience, ItemType, Size } from './taxonomy'
 import { db, must } from './db'
-
-export type SearchResult = {
-  listing_id: string
-  title: string
-  price: number
-  colour: string
-  image_path: string | null
-  shop_id: string
-  shop_name: string
-  distance_km: number
-}
 
 export async function search(query: SearchQuery) {
   await expireUnpaid()
-  return must<SearchResult[]>(db().rpc('search_listings', {
-    p_lat: query.lat, p_lng: query.lng, p_radius_km: query.radiusKm,
-    p_category: query.category ?? null, p_audience: query.audience ?? null, p_colour: query.colour ?? null,
-    p_size: query.size ?? null, p_min: query.min ?? null, p_max: query.max ?? null,
-  }))
+  const items = await must<Item[]>(db().rpc('search_listings', { p_lat: query.lat, p_lng: query.lng, p_radius_km: query.radiusKm }))
+  // The time goes with the list, so the server and the phone agree on what is new.
+  return { items, now: Date.now() }
 }
 
 export type PublicListing = {
   id: string
   title: string
   price: number
+  item_type: ItemType
+  audience: Audience
+  colour: string
+  fabric: string | null
+  occasion: string | null
   last_confirmed_at: string
   status: string
   shops: { id: string; name: string; hours: string; lat: number; lng: number; delivers: boolean; delivery_radius_km: number | null; status: string }
@@ -40,7 +34,7 @@ export async function publicListing(id: string): Promise<PublicListing | null> {
   if (!/^[0-9a-f-]{36}$/i.test(id)) return null
   await expireUnpaid()
   const { data, error } = await db().from('listings')
-    .select('id, title, price, status, last_confirmed_at, shops(id, name, hours, lat, lng, delivers, delivery_radius_km, status), listing_sizes(size, status), listing_images(storage_path)')
+    .select('id, title, price, item_type, audience, colour, fabric, occasion, status, last_confirmed_at, shops(id, name, hours, lat, lng, delivers, delivery_radius_km, status), listing_sizes(size, status), listing_images(storage_path)')
     .eq('id', id).maybeSingle()
   if (error) throw new Error(error.message)
   const listing = data as unknown as PublicListing | null

@@ -38,6 +38,7 @@
 
 /* Motion: a swing tag is the thing that moves. Everything else settles quickly and stays put. */
 @keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+@keyframes sheet-up { from { transform: translateY(100%); } }
 @keyframes fade { from { opacity: 0; } }
 @keyframes swing { 0%, 100% { transform: rotate(5deg); } 50% { transform: rotate(-5deg); } }
 @keyframes swing-in { 0% { transform: rotate(38deg); } 30% { transform: rotate(-24deg); } 55% { transform: rotate(14deg); } 75% { transform: rotate(-7deg); } 100% { transform: rotate(0); } }
@@ -65,6 +66,14 @@
   .chip { @apply flex min-w-19 shrink-0 flex-col items-center gap-1 rounded-xl border border-line bg-white px-2 py-2 text-sm font-semibold; transition: transform 0.12s ease, border-color 0.15s ease; }
   .chip:active { transform: scale(0.94); }
   .chip[aria-current="true"] { @apply border-rani bg-rani text-white; }
+
+  .pill { @apply min-h-11 shrink-0 rounded-full border border-line bg-white px-4 text-sm font-semibold; }
+  .pill[aria-pressed="true"] { @apply border-rani bg-rani text-white; }
+
+  /* The filter sheet rises from the bottom of the phone. */
+  .sheet { @apply fixed inset-x-0 top-auto bottom-0 m-0 mx-auto h-[85dvh] max-h-none w-full max-w-2xl flex-col rounded-t-2xl bg-white p-0 text-ink; }
+  .sheet[open] { display: flex; animation: sheet-up 0.25s ease-out; }
+  .sheet::backdrop { background: rgb(28 35 64 / 0.55); }
 
   .size-choice:has(:checked) { animation: pop 0.25s ease; }
   .pulse { animation: pulse-ring 1.2s ease-out infinite; }

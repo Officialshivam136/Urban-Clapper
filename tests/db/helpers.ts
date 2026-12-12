@@ -24,7 +24,7 @@ export async function seedShop(overrides: Record<string, unknown> = {}) {
 export async function seedListing(shopId: string, options: { sizes?: Record<string, string> } & Record<string, unknown> = {}) {
   const { sizes = { M: 'available' }, ...overrides } = options
   const listing = await must(db().from('listings').insert({
-    shop_id: shopId, title: 'Woollen sweater', category: 'winter_wear', audience: 'men', colour: 'maroon',
+    shop_id: shopId, title: 'Woollen sweater', item_type: 'sweater', audience: 'men', colour: 'maroon',
     price: 799, status: 'live', last_confirmed_at: new Date().toISOString(), ...overrides,
   }).select().single())
   await must(db().from('listing_sizes').insert(

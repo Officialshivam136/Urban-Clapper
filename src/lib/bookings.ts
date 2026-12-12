@@ -81,9 +81,10 @@ export const removeListing = (listingId: string) => call<void>('remove_listing',
 
 export const expireUnpaid = () => call<number>('expire_unpaid')
 
-export const editBookableListing = (listingId: string, d: { title: string; category: string; audience: string; colour: string; price: number }) =>
+export const editBookableListing = (listingId: string, d: { title: string; item_type: string; audience: string; colour: string; price: number; fabric: string | null; occasion: string | null }) =>
   call<void>('update_listing', {
-    p_listing: listingId, p_title: d.title, p_category: d.category, p_audience: d.audience, p_colour: d.colour, p_price: d.price,
+    p_listing: listingId, p_title: d.title, p_type: d.item_type, p_audience: d.audience, p_colour: d.colour, p_price: d.price,
+    p_fabric: d.fabric, p_occasion: d.occasion,
   })
 
 /** A shopper can only book a piece from a shop near where they are now. */

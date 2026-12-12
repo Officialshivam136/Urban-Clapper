@@ -11,7 +11,7 @@ beforeEach(async () => {
 })
 
 const input = () => ({
-  shopId, title: 'Sweater', category: 'winter_wear', audience: 'men', colour: 'maroon',
+  shopId, title: 'Sweater', item_type: 'sweater', audience: 'men', colour: 'maroon',
   price: '799', sizes: ['M', 'L'], imagePath: '11111111-1111-4111-8111-111111111111.jpg',
 })
 
@@ -31,6 +31,14 @@ describe('publishing', () => {
     }
   })
 
+  it('needs a type that shopper wears, and sizes that fit it', () => {
+    const ok = (change: object) => listingSchema.safeParse({ ...input(), ...change }).success
+    expect(ok({ item_type: 'saree', audience: 'men', sizes: ['FREE'] })).toBe(false)
+    expect(ok({ item_type: 'sneakers', sizes: ['M'] })).toBe(false)
+    expect(ok({ item_type: 'sneakers', sizes: ['UK8', 'UK9'] })).toBe(true)
+    expect(listingSchema.parse({ ...input(), fabric: '', occasion: 'casual' })).toMatchObject({ fabric: null, occasion: 'casual' })
+  })
+
   it('accepts only JPEG bytes', async () => {
     await expect(uploadPhoto(new TextEncoder().encode('<svg/>'))).rejects.toThrow('not a JPEG')
     const path = await uploadPhoto(new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 0]))
@@ -40,7 +48,7 @@ describe('publishing', () => {
   it('refuses to edit a piece with an open booking, and allows it once closed', async () => {
     const listing = await seedListing(shopId)
     const booking = await createBooking({ shopperId: await seedShopper(), listingId: listing.id, size: 'M', mode: 'pickup' })
-    const change = { title: 'New', category: 'other', audience: 'kids', colour: 'blue', price: '999' } as const
+    const change = { title: 'New', item_type: 'bag', audience: 'kids', colour: 'blue', price: '999', fabric: '', occasion: '' } as const
     const title = async () => (await must(db().from('listings').select('title').eq('id', listing.id).single())).title
     await expect(updateListing(listing.id, change)).rejects.toMatchObject({ code: 'OPEN_BOOKING' })
     expect(await title()).toBe('Woollen sweater')

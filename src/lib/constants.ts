@@ -7,24 +7,21 @@ export const STALE_DAYS = 14
 export const UNPAID_HOURS = 2 // matches expire_unpaid() in the database
 export const TIME_ZONE = 'Asia/Kolkata'
 
-export const CATEGORIES = ['winter_wear', 'summer_wear', 'ethnic', 'other'] as const
-export const AUDIENCES = ['men', 'women', 'kids'] as const
-export const SIZES = ['XS', 'S', 'M', 'L', 'XL', 'XXL', 'XXXL', 'FREE', '2-3Y', '4-5Y', '6-7Y', '8-9Y', '10-11Y', '12-13Y'] as const
+export { AUDIENCES, SIZES, type Audience, type Size } from './taxonomy'
+import { GROUPS, TYPES } from './taxonomy'
+
 export const COLOURS = ['black', 'white', 'grey', 'red', 'maroon', 'pink', 'orange', 'yellow', 'green', 'blue', 'navy', 'purple', 'brown', 'beige', 'multicolour'] as const
 
-export type Category = (typeof CATEGORIES)[number]
-export type Audience = (typeof AUDIENCES)[number]
-export type Size = (typeof SIZES)[number]
 export type Colour = (typeof COLOURS)[number]
 
 export const LABELS: Record<string, string> = {
-  winter_wear: 'Winter wear',
-  summer_wear: 'Summer wear',
-  ethnic: 'Ethnic',
-  other: 'Other',
+  ...Object.fromEntries(GROUPS.map(g => [g.id, g.name])),
+  ...Object.fromEntries(Object.entries(TYPES).map(([id, t]) => [id, t.name])),
   men: 'Men',
   women: 'Women',
   kids: 'Kids',
   FREE: 'Free size',
 }
-export const label = (value: string) => LABELS[value] ?? value.charAt(0).toUpperCase() + value.slice(1)
+/** "UK7" reads "UK 7"; kids' shoe "K10" reads "Kids 10". */
+export const label = (value: string) =>
+  LABELS[value] ?? (/^UK\d/.test(value) ? `UK ${value.slice(2)}` : /^K\d/.test(value) ? `Kids ${value.slice(1)}` : value.charAt(0).toUpperCase() + value.slice(1))

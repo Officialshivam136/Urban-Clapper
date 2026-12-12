@@ -1,17 +1,8 @@
-import { AUDIENCES, CATEGORIES, COLOURS, DEFAULT_RADIUS_KM, MAX_RADIUS_KM, MIN_RADIUS_KM, SIZES,
-  type Audience, type Category, type Colour, type Size } from './constants'
+import { DEFAULT_RADIUS_KM, MAX_RADIUS_KM, MIN_RADIUS_KM } from './constants'
 
 export type RawParams = Record<string, string | string[] | undefined>
 export type Point = { lat: number; lng: number }
-export type SearchQuery = Point & {
-  radiusKm: number
-  category?: Category
-  audience?: Audience
-  colour?: Colour
-  size?: Size
-  min?: number
-  max?: number
-}
+export type SearchQuery = Point & { radiusKm: number }
 
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v)
 const num = (v: string | string[] | undefined) => {
@@ -19,30 +10,13 @@ const num = (v: string | string[] | undefined) => {
   const n = text ? Number(text) : NaN
   return Number.isFinite(n) ? n : undefined
 }
-const pick = <T extends string>(v: string | string[] | undefined, list: readonly T[]) => list.find(x => x === one(v))
-
 /** The location comes from the shopper's device, never from the address bar. */
 export function parseSearchParams(params: RawParams, here: Point): SearchQuery {
-  const query: SearchQuery = {
+  return {
     lat: here.lat,
     lng: here.lng,
     radiusKm: Math.min(MAX_RADIUS_KM, Math.max(MIN_RADIUS_KM, num(params.radius) ?? DEFAULT_RADIUS_KM)),
   }
-  let min = num(params.min)
-  let max = num(params.max)
-  if (min !== undefined && min < 0) min = undefined
-  if (max !== undefined && max < 0) max = undefined
-  if (min !== undefined && max !== undefined && min > max) [min, max] = [max, min]
-
-  const optional = {
-    category: pick(params.category, CATEGORIES),
-    audience: pick(params.audience, AUDIENCES),
-    colour: pick(params.colour, COLOURS),
-    size: pick(params.size, SIZES),
-    min: min === undefined ? undefined : Math.round(min),
-    max: max === undefined ? undefined : Math.round(max),
-  }
-  return Object.assign(query, Object.fromEntries(Object.entries(optional).filter(([, v]) => v !== undefined)))
 }
 
 export function distanceKm(a: Point, b: Point) {

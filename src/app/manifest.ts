@@ -22,7 +22,7 @@ export default function manifest(): MetadataRoute.Manifest {
     ],
     shortcuts: [
       { name: 'My bookings', url: '/bookings' },
-      { name: 'Search', url: '/?filters=open' },
+      { name: 'Categories', url: '/categories' },
     ],
   }
 }

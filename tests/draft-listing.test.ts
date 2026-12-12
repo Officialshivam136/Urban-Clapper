@@ -3,7 +3,7 @@ import { draftListing, type DraftClient } from '@/lib/ai/draft-listing'
 import { fitWithin } from '@/lib/resize-image'
 
 const image = { base64: 'aGVsbG8=', mediaType: 'image/jpeg' as const }
-const good = { title: 'Maroon woollen sweater', category: 'winter_wear', audience: 'men', colour: 'maroon' }
+const good = { title: 'Maroon woollen sweater', item_type: 'sweater', audience: 'men', colour: 'maroon', fabric: 'wool', occasion: null }
 
 function fake(reply: { stop_reason?: string; text?: string } | Error) {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any, @typescript-eslint/no-unused-vars

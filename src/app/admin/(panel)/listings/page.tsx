@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { KeptForm } from '@/components/kept-form'
 import { ListingFields } from '@/components/listing-fields'
 import { PageHead } from '@/components/page-head'
 import { requireAdmin } from '@/lib/auth'
@@ -81,10 +82,10 @@ export default async function ListingsPage({ searchParams }: { searchParams: Pro
             </ul>
             <details>
               <summary className="min-h-11 cursor-pointer py-2 underline">Edit or remove</summary>
-              <form action={editAction.bind(null, listing.id)} className="space-y-3">
+              <KeptForm action={editAction.bind(null, listing.id)} className="space-y-3">
                 <ListingFields values={listing} />
                 <button className="btn">Save changes</button>
-              </form>
+              </KeptForm>
               <form action={removeAction.bind(null, listing.id)} className="mt-3">
                 <button className="btn-quiet">Remove this piece</button>
               </form>
