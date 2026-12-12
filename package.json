@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
-    "create-admin": "tsx scripts/create-admin.ts"
+    "create-admin": "tsx scripts/create-admin.ts",
+    "seed-sample": "tsx scripts/seed-sample.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.20.0",

@@ -12,12 +12,13 @@ npm install
 npx supabase start          # prints the local URL and keys
 cp .env.example .env.local  # fill it in; also copy to .env.test.local
 npm run create-admin
+npm run seed-sample        # optional: made-up shops and pieces, local database only
 npm run dev
 ```
 
 Local test phone numbers: `9999900001` and `9999900002`, code `123456`. No SMS is sent.
 
-`npm test` runs against the local database and **wipes its data and accounts**. Run `npm run create-admin` again afterwards.
+`npm test` runs against the local database and **wipes its data and accounts**. Run `npm run create-admin` and `npm run seed-sample` again afterwards.
 Never point `.env.test.local` at a real project.
 
 ## Settings

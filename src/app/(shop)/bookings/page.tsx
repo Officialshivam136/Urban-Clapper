@@ -3,6 +3,9 @@ import { requireShopper } from '@/lib/auth'
 import { bookingsFor, type BookingView } from '@/lib/booking-view'
 import { expireUnpaid, type BookingStatus } from '@/lib/bookings'
 import { BOOKING_AMOUNT, TIME_ZONE, label } from '@/lib/constants'
+import { bookingSteps } from '@/lib/ui'
+import { EmptyRail } from '../art'
+import { Progress } from './progress'
 
 const STATUS: Record<BookingStatus, string> = {
   pending_payment: 'Waiting for your ₹99',
@@ -20,16 +23,18 @@ const STATUS: Record<BookingStatus, string> = {
 const until = (iso: string) =>
   new Date(iso).toLocaleString('en-IN', { timeZone: TIME_ZONE, weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })
 
-function Booking({ booking }: { booking: BookingView }) {
+function Booking({ booking, index }: { booking: BookingView; index: number }) {
+  const steps = bookingSteps(booking.status, booking.mode)
   return (
-    <li className="panel space-y-2">
+    <li className="panel rise space-y-2" style={{ '--i': index } as React.CSSProperties}>
       <div className="flex items-start justify-between gap-3">
         <div>
           <h2>{booking.title}</h2>
-          <p className="text-muted">{booking.shopName}, size {label(booking.size)}, {booking.mode === 'delivery' ? 'delivery' : 'pickup'}</p>
+          <p className="text-muted">{booking.shopName}, {booking.size === 'FREE' ? 'free size' : `size ${label(booking.size)}`}, {booking.mode === 'delivery' ? 'delivery' : 'pickup'}</p>
         </div>
         <span className="tag shrink-0">₹{booking.price}</span>
       </div>
+      {steps && <Progress steps={steps} />}
       <p className="font-semibold">{STATUS[booking.status]}</p>
       <p>Booking code <strong className="font-display text-xl tracking-widest">{booking.code}</strong></p>
 
@@ -61,9 +66,23 @@ export default async function BookingsPage({ searchParams }: { searchParams: Pro
   return (
     <div className="space-y-4">
       <h1>My bookings</h1>
-      {booked && <p role="status" className="notice">Booked. Now pay ₹{BOOKING_AMOUNT} to send it to the shop.</p>}
-      {bookings.length === 0 && <p>No bookings yet. <Link className="underline" href="/">See what is nearby</Link></p>}
-      <ul className="space-y-3">{bookings.map(b => <Booking key={b.id} booking={b} />)}</ul>
+      {booked && (
+        <div role="status" className="notice rise flex items-center gap-3">
+          <svg viewBox="0 0 40 40" className="size-10 shrink-0" fill="none" aria-hidden="true">
+            <circle cx="20" cy="20" r="18" fill="var(--color-ink)" />
+            <path className="draw" pathLength="1" d="m11 21 6 6 12-13" stroke="var(--color-haldi)" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+          <p>Booked. Now pay ₹{BOOKING_AMOUNT} to send it to the shop.</p>
+        </div>
+      )}
+      {bookings.length === 0 && (
+        <div className="panel rise space-y-3 text-center">
+          <EmptyRail />
+          <p>No bookings yet.</p>
+          <Link className="btn" href="/">See what is nearby</Link>
+        </div>
+      )}
+      <ul className="space-y-3">{bookings.map((b, i) => <Booking key={b.id} booking={b} index={i} />)}</ul>
     </div>
   )
 }

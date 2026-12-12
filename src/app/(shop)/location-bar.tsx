@@ -31,7 +31,7 @@ export function LocationBar({ fromMarketCentre }: { fromMarketCentre: boolean })
       <div className="flex flex-wrap items-center gap-2">
         <p className="mr-auto font-semibold">{fromMarketCentre ? 'Showing shops near the market' : 'Showing shops near you'}</p>
         {fromMarketCentre ? (
-          <button className="btn-quiet" onClick={useMine} disabled={state === 'finding'}>
+          <button className={`btn-quiet ${state === 'finding' ? 'pulse' : ''}`} onClick={useMine} disabled={state === 'finding'}>
             {state === 'finding' ? 'Finding you…' : 'Use my location'}
           </button>
         ) : (

@@ -20,11 +20,12 @@ export default async function ListingPage({ params, searchParams }: Props) {
 
   return (
     <article className="space-y-4">
+      <Link href="/" className="btn-quiet">Back to all pieces</Link>
       {listing.listing_images[0] && (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={photoUrl(listing.listing_images[0].storage_path)} alt={listing.title} className="w-full rounded-md" />
+        <img src={photoUrl(listing.listing_images[0].storage_path)} alt={listing.title} className="rise max-h-[70dvh] w-full rounded-xl object-cover" />
       )}
-      <div className="space-y-2">
+      <div className="rise space-y-2" style={{ '--i': 2 } as React.CSSProperties}>
         <span className="tag text-xl">₹{listing.price}</span>
         <h1>{listing.title}</h1>
         <p className="text-muted">
@@ -43,7 +44,7 @@ export default async function ListingPage({ params, searchParams }: Props) {
             <legend className="label">Choose your size</legend>
             <div className="flex flex-wrap gap-2">
               {sizes.map(({ size, status }) => (
-                <label key={size} className="flex min-h-11 min-w-14 items-center justify-center rounded-md border border-line bg-white px-3 font-semibold has-checked:border-rani has-checked:bg-rani/10 has-disabled:text-muted has-disabled:line-through">
+                <label key={size} className="size-choice flex min-h-11 min-w-14 cursor-pointer items-center justify-center rounded-md border border-line bg-white px-3 font-semibold has-checked:border-rani has-checked:bg-rani has-checked:text-white has-disabled:text-muted has-disabled:line-through">
                   <input type="radio" name="size" value={size} disabled={status !== 'available'} required className="sr-only" />
                   {label(size)}
                 </label>
