@@ -12,8 +12,8 @@ export function db(): SupabaseClient {
 }
 
 /** Unwraps a Supabase result, throwing on error. */
-export async function must<T>(query: PromiseLike<{ data: T; error: { message: string } | null }>): Promise<NonNullable<T>> {
+export async function must<T = any>(query: PromiseLike<{ data: unknown; error: { message: string } | null }>): Promise<T> {
   const { data, error } = await query
   if (error) throw new Error(error.message)
-  return data as NonNullable<T>
+  return data as T
 }
