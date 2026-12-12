@@ -7,7 +7,7 @@ import { requireAdmin } from '@/lib/auth'
 import { BookingError, removeListing, setSizeStatus } from '@/lib/bookings'
 import type { Size } from '@/lib/constants'
 import { confirmShopListings } from '@/lib/dashboard'
-import { editSchema, listingSchema, publishListing, updateListing, uploadPhoto } from '@/lib/listings'
+import { PLAN_FULL, editSchema, isPlanFull, listingSchema, publishListing, updateListing, uploadPhoto } from '@/lib/listings'
 
 
 export async function readPhoto(form: FormData): Promise<PhotoState> {
@@ -29,7 +29,12 @@ export async function publishAction(_prev: { error?: string }, form: FormData) {
   await requireAdmin()
   const parsed = listingSchema.safeParse({ ...Object.fromEntries(form), sizes: form.getAll('sizes') })
   if (!parsed.success) return { error: parsed.error.issues[0].message }
-  await publishListing(parsed.data)
+  try {
+    await publishListing(parsed.data)
+  } catch (error) {
+    if (isPlanFull(error)) return { error: PLAN_FULL }
+    throw error
+  }
   revalidatePath('/admin/listings')
   redirect('/admin/listings')
 }

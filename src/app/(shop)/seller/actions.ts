@@ -8,8 +8,8 @@ import { requireShopper } from '@/lib/auth'
 import { BookingError, removeListing, setSizeStatus } from '@/lib/bookings'
 import type { Size } from '@/lib/constants'
 import { confirmShopListings } from '@/lib/dashboard'
-import { editSchema, listingSchema, publishListing, updateListing, uploadPhoto } from '@/lib/listings'
-import { ownShops, ownsListing, registerShop, updateOwnShop } from '@/lib/seller'
+import { PLAN_FULL, editSchema, isPlanFull, listingSchema, publishListing, updateListing, uploadPhoto } from '@/lib/listings'
+import { actOnBooking, ownShops, ownsListing, registerShop, updateOwnShop, type ShopAction } from '@/lib/seller'
 import { sessionClient } from '@/lib/supabase-server'
 
 const seller = async () => (await requireShopper('/seller')).phone
@@ -58,7 +58,12 @@ export async function publishAction(_prev: { error?: string }, form: FormData) {
   const parsed = listingSchema.safeParse({ ...Object.fromEntries(form), sizes: form.getAll('sizes') })
   if (!parsed.success) return { error: parsed.error.issues[0].message }
   if (!shops.some(s => s.id === parsed.data.shopId)) return { error: 'This is not your shop.' }
-  await publishListing(parsed.data)
+  try {
+    await publishListing(parsed.data)
+  } catch (error) {
+    if (isPlanFull(error)) return { error: PLAN_FULL }
+    throw error
+  }
   revalidatePath('/seller')
   return back('added')
 }
@@ -98,4 +103,17 @@ export async function stillHereAction() {
 export async function signOutAction() {
   await (await sessionClient()).auth.signOut()
   redirect('/')
+}
+
+export async function bookingAction(bookingId: string, action: ShopAction) {
+  const phone = await seller()
+  try {
+    await actOnBooking(phone, bookingId, action)
+  } catch (error) {
+    // Already answered from another screen, or the hold has not run out yet.
+    if (error instanceof BookingError && error.code === 'BAD_TRANSITION') back('stale')
+    throw error
+  }
+  revalidatePath('/seller')
+  back('answered')
 }

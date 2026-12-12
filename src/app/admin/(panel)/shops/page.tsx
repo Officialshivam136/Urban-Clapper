@@ -12,7 +12,10 @@ export default async function ShopsPage() {
   return (
     <>
       <PageHead title="Shops" sub={`${shops.filter(s => s.status === 'live').length} live of ${shops.length}${waiting ? `, ${waiting} waiting for approval` : ''}`}>
-        <Link className="btn" href="/admin/shops/new">Add shop</Link>
+        <span className="flex gap-2">
+          <Link className="btn-quiet bg-white text-ink" href="/admin/plans">Plans</Link>
+          <Link className="btn" href="/admin/shops/new">Add shop</Link>
+        </span>
       </PageHead>
       {shops.length === 0 && <p>No shops yet. Add the first one.</p>}
       <ul className="space-y-2">

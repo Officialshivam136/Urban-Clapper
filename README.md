@@ -36,7 +36,6 @@ Location needs HTTPS (or localhost), and like any phone location it can be faked
 | `ADMIN_EMAIL` | The one admin account |
 | `PAYMENT_LINK_URL` | The ₹99 payment link |
 | `SUPPORT_WHATSAPP` | Help number shown to shoppers |
-| `COMMISSION_PERCENT` | Share of the ₹99 kept by the platform (default 0) |
 | `ANTHROPIC_API_KEY` | For AI listing drafts. Without it the form is filled by hand |
 | `LISTING_MODEL` | Default `claude-opus-5-5`; `claude-haiku-5-5` is much cheaper. Compare both on real shop photos |
 

@@ -64,6 +64,9 @@ export async function uploadPhoto(bytes: Uint8Array): Promise<string> {
   return path
 }
 
+export const PLAN_FULL = 'This shop has used every place on its plan. Remove a piece or move to a bigger plan.'
+export const isPlanFull = (error: unknown) => error instanceof Error && error.message === 'PLAN_LIMIT'
+
 export async function publishListing(input: z.output<typeof listingSchema>): Promise<ListingRow> {
   const { shopId, sizes, imagePath, ...details } = input
   // Created as a draft and switched live last, so a half-saved piece is never shown.

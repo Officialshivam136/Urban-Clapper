@@ -4,7 +4,9 @@ import { PieceList } from '@/components/piece-list'
 import { ShopForm } from '@/components/shop-form'
 import { getShopper } from '@/lib/auth'
 import { listListings } from '@/lib/listings'
-import { ownShops } from '@/lib/seller'
+import { ownShops, shopBookings, shopStats } from '@/lib/seller'
+import { ShopBookings } from './bookings'
+import { Overview } from './overview'
 import { editAction, registerShopAction, removeAction, signOutAction, sizeAction, stillHereAction } from './actions'
 
 export const metadata: Metadata = { title: 'Your shop' }
@@ -16,6 +18,8 @@ const MESSAGES: Record<string, string> = {
   confirmed: 'Marked as still in your shop.',
   booked: 'This piece has an open booking. Change it once the booking closes.',
   invalid: 'Check the details and save again.',
+  answered: 'Done.',
+  stale: 'That booking has already changed. Look again.',
 }
 
 export default async function SellerPage({ searchParams }: { searchParams: Promise<{ message?: string }> }) {
@@ -46,11 +50,14 @@ export default async function SellerPage({ searchParams }: { searchParams: Promi
     )
   }
 
-  const listings = await listListings(shops.map(s => s.id))
+  const [listings, bookings, stats] = await Promise.all([
+    listListings(shops.map(s => s.id)), shopBookings(shopkeeper.phone), shopStats(shopkeeper.phone),
+  ])
   return (
     <div className="space-y-4">
       <h1>{shops.map(s => s.name).join(', ')}</h1>
       {message && MESSAGES[message] && <p role="status" className="notice">{MESSAGES[message]}</p>}
+      <ShopBookings bookings={bookings} />
       {shops.map(shop => (
         <div key={shop.id} className="flex flex-wrap items-center gap-2">
           <p className="mr-auto">
@@ -69,6 +76,7 @@ export default async function SellerPage({ searchParams }: { searchParams: Promi
           <PieceList listings={listings} size={sizeAction} remove={removeAction} edit={editAction} />
         </>
       )}
+      <Overview shops={shops} stats={stats} />
       {signOut}
     </div>
   )

@@ -44,7 +44,6 @@ Code ban chuka hai (`/api/sms-hook`). MSG91 ke asli account ke saath abhi test n
 | `ADMIN_EMAIL` | Aapka admin email |
 | `PAYMENT_LINK_URL` | Aapka ₹99 ka link, `https://` se shuru |
 | `SUPPORT_WHATSAPP` | 10 ank ka madad wala number |
-| `COMMISSION_PERCENT` | Abhi 0 |
 | `ANTHROPIC_API_KEY` | Zaroori nahi. Photo se details apne aap bharne ke liye |
 | `MSG91_AUTH_KEY` | MSG91 dashboard (secret) |
 | `MSG91_TEMPLATE_ID` | MSG91 template |
@@ -64,6 +63,11 @@ Code ban chuka hai (`/api/sms-hook`). MSG91 ke asli account ke saath abhi test n
 - Wo apni dukaan ke WhatsApp number se OTP login karta hai, dukaan register karta hai, aur photo daalta hai.
 - Aap admin me Shops kholkar **Approve** dabate hain. Uske baad hi customer ko dukaan dikhti hai.
 - Jo dukaan aapne admin se jodi hai, usme wahi number daaliye jo dukaandaar ka hai. Us number se login karne wala hi dukaan sambhal sakta hai.
+
+## Plans aur kamai
+
+- Admin, Shops, **Plans** me Free aur Pro ka daam, pieces ki limit aur commission tay kariye. Abhi ke number sirf shuruaati hain.
+- Dukaandaar Pro ke paise UPI se bhejta hai. Aap us dukaan ke page par payment reference daalkar **Switch on Pro** dabate hain. Online payment phase 3 me aayega (`docs/SAAS.md`).
 
 ## Step 5: Admin aur asli data
 

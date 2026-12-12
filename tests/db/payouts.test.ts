@@ -17,7 +17,7 @@ describe('payouts', () => {
       if (end) await applyAction(b.id, end)
     }
     const owed = await payoutsOwed()
-    expect(owed).toEqual([{ shopId: shop.id, shopName: 'Sharma Garments', amount: 198, bookingIds: expect.any(Array) }])
+    expect(owed).toEqual([{ shopId: shop.id, shopName: 'Sharma Garments', amount: 158, bookingIds: expect.any(Array) }])
     expect(owed[0].bookingIds).toHaveLength(2)
     await markPaidOut(owed[0].bookingIds)
     expect(await payoutsOwed()).toEqual([])

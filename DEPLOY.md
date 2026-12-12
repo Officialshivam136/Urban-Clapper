@@ -31,7 +31,6 @@ Put these in a local file `.env.production.local` (never commit it) and in your 
 | `ADMIN_EMAIL` | The one admin account |
 | `PAYMENT_LINK_URL` | Your ₹99 link |
 | `SUPPORT_WHATSAPP` | 10-digit help number |
-| `COMMISSION_PERCENT` | Default 0 |
 | `ANTHROPIC_API_KEY` | Optional, for AI listing drafts |
 | `MSG91_AUTH_KEY`, `MSG91_TEMPLATE_ID` | From MSG91. The template carries the code as `##otp##` (or set `MSG91_OTP_VAR`) |
 | `SEND_SMS_HOOK_SECRET` | From step 4a |
