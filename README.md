@@ -34,7 +34,8 @@ Location needs HTTPS (or localhost), and like any phone location it can be faked
 | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase project URL and public key |
 | `SUPABASE_SERVICE_ROLE_KEY` | Secret key. Server only |
 | `ADMIN_EMAIL` | The one admin account |
-| `PAYMENT_LINK_URL` | The ₹99 payment link |
+| `UPI_ID` | Business UPI ID shoppers pay ₹99 to |
+| `PAYMENT_LINK_URL` | Payment link, used when `UPI_ID` is empty |
 | `SUPPORT_WHATSAPP` | Help number shown to shoppers |
 | `ANTHROPIC_API_KEY` | For AI listing drafts. Without it the form is filled by hand |
 | `LISTING_MODEL` | Default `claude-opus-5-5`; `claude-haiku-5-5` is much cheaper. Compare both on real shop photos |

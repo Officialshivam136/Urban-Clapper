@@ -12,11 +12,16 @@ describe('settingsProblems', () => {
     expect(settingsProblems(good)).toEqual([])
   })
   it('names every missing setting', () => {
-    expect(settingsProblems({}).join()).toMatch(/SUPABASE_URL.*ANON_KEY.*SERVICE_ROLE.*ADMIN_EMAIL.*PAYMENT_LINK.*SUPPORT_WHATSAPP/)
+    expect(settingsProblems({}).join()).toMatch(/SUPABASE_URL.*ANON_KEY.*SERVICE_ROLE.*ADMIN_EMAIL.*SUPPORT_WHATSAPP.*UPI_ID or PAYMENT_LINK/)
   })
   it('wants all of the MSG91 settings once one is set', () => {
     expect(settingsProblems({ ...good, MSG91_AUTH_KEY: 'k' }).join()).toMatch(/MSG91_TEMPLATE_ID.*SEND_SMS_HOOK_SECRET/)
     expect(settingsProblems({ ...good, MSG91_AUTH_KEY: 'k', MSG91_TEMPLATE_ID: 't', SEND_SMS_HOOK_SECRET: 'v1,whsec_x' })).toEqual([])
+  })
+  it('takes a UPI ID in place of a payment link, and checks its shape', () => {
+    const upi = { ...good, PAYMENT_LINK_URL: '', UPI_ID: 'urbanclapper@okbank' }
+    expect(settingsProblems(upi)).toEqual([])
+    expect(settingsProblems({ ...upi, UPI_ID: '9999900000' }).join()).toContain('UPI_ID')
   })
   it('refuses a payment link that is not https, and a support number that is not a mobile', () => {
     expect(settingsProblems({ ...good, PAYMENT_LINK_URL: 'http://pay.example.com' }).join()).toContain('PAYMENT_LINK_URL')

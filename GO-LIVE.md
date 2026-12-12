@@ -9,8 +9,9 @@ Technical detail [DEPLOY.md](DEPLOY.md) me hai. Rates December 2026 me web se de
 - [ ] **Aap:** SMS provider (jaise MSG91) par account banaiye.
 - [ ] **Aap:** Us provider ki madad se DLT registration kariye: entity, 6 akshar ka sender ID aur OTP ka message template. Bina DLT ke OTP SMS block ho jaata hai. Fee lagbhag ₹5,900 batayi gayi hai.
   - Provider se poochiye: "Mere paas GST nahi hai to DLT registration ho jayega?" (agar GST nahi hai)
-- [ ] **Aap:** ₹99 lene ke liye payment link banaiye (jaise Razorpay Payment Link). Bina registered business ke bhi personal PAN se KYC ho sakta hai.
-- [ ] **Aap:** Ek refund karke dekh lijiye ki wo kaise hota hai.
+- [ ] **Aap:** ₹99 lene ke liye business UPI ID banaiye (Google Pay for Business, PhonePe Business ya Paytm for Business). Iska koi charge nahi lagta. Personal UPI ID par app se bheje payment ruk sakte hain.
+- [ ] **Aap:** Apne phone se ek booking karke ₹99 bhej kar dekhiye ki booking code note me aata hai. Phir wahi ₹99 wapas bhej kar dekhiye.
+- UPI payment apne aap confirm nahi hota. Aap bank app me dekh kar admin me reference number (UTR) daalte hain.
 - [ ] **Aap:** Shoppers ki madad ke liye ek WhatsApp number tay kariye.
 - [ ] **Aap:** Domain lena hai to abhi tay kariye. Install hone ke baad address badalna mushkil hota hai.
 - [ ] **Aap:** Privacy page, refund rules aur GST ek baar CA aur vakil ko dikhaiye.
@@ -42,7 +43,8 @@ Code ban chuka hai (`/api/sms-hook`). MSG91 ke asli account ke saath abhi test n
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase, API settings |
 | `SUPABASE_SERVICE_ROLE_KEY` | Supabase, API settings (secret) |
 | `ADMIN_EMAIL` | Aapka admin email |
-| `PAYMENT_LINK_URL` | Aapka ₹99 ka link, `https://` se shuru |
+| `UPI_ID` | Aapki business UPI ID, jaise `name@bank` |
+| `PAYMENT_LINK_URL` | Zaroori nahi agar `UPI_ID` hai. Payment link, `https://` se shuru |
 | `SUPPORT_WHATSAPP` | 10 ank ka madad wala number |
 | `ANTHROPIC_API_KEY` | Zaroori nahi. Photo se details apne aap bharne ke liye |
 | `MSG91_AUTH_KEY` | MSG91 dashboard (secret) |

@@ -5,6 +5,7 @@ import { expireUnpaid, type BookingStatus } from '@/lib/bookings'
 import { BOOKING_AMOUNT, TIME_ZONE, label } from '@/lib/constants'
 import { bookingSteps } from '@/lib/ui'
 import { EmptyRail } from '@/components/art'
+import { Pay } from './pay'
 import { Progress } from './progress'
 
 const STATUS: Record<BookingStatus, string> = {
@@ -40,8 +41,8 @@ function Booking({ booking, index }: { booking: BookingView; index: number }) {
 
       {booking.status === 'pending_payment' && (
         <div className="notice space-y-2">
-          <p>Write <strong>{booking.code}</strong> in the payment note so we can match it. Pay by <strong>{until(booking.payBy!)}</strong> or the piece is released.</p>
-          <a className="btn" href={process.env.PAYMENT_LINK_URL} target="_blank" rel="noreferrer">Pay ₹{BOOKING_AMOUNT}</a>
+          <p>Pay by <strong>{until(booking.payBy!)}</strong> or the piece is released.</p>
+          <Pay code={booking.code} />
         </div>
       )}
       {booking.status === 'confirmed' && (

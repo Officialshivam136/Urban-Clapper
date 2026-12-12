@@ -29,7 +29,8 @@ Put these in a local file `.env.production.local` (never commit it) and in your 
 | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` | From the project's API settings |
 | `SUPABASE_SERVICE_ROLE_KEY` | Secret key. Server only |
 | `ADMIN_EMAIL` | The one admin account |
-| `PAYMENT_LINK_URL` | Your ₹99 link |
+| `UPI_ID` | Your business UPI ID; shoppers pay it directly, with no gateway charges |
+| `PAYMENT_LINK_URL` | Only needed when `UPI_ID` is empty |
 | `SUPPORT_WHATSAPP` | 10-digit help number |
 | `ANTHROPIC_API_KEY` | Optional, for AI listing drafts |
 | `MSG91_AUTH_KEY`, `MSG91_TEMPLATE_ID` | From MSG91. The template carries the code as `##otp##` (or set `MSG91_OTP_VAR`) |
