@@ -15,3 +15,4 @@ Notable changes to URBAN CLAPPER. The app has not had a public release yet.
 - Sign-in codes by SMS through MSG91
 - Direct UPI payment with a button and a QR code
 - README with screenshots and a demo, and continuous integration
+- Cloudflare Workers hosting through the OpenNext adapter

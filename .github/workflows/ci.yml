@@ -35,4 +35,6 @@ jobs:
           cp .env.test.local .env.local
       - run: npm test
       - run: npm run build
+      - name: Build for Cloudflare Workers
+        run: npx opennextjs-cloudflare build
       - run: npx tsc --noEmit

@@ -1,0 +1,13 @@
+// Cloudflare Workers, through the OpenNext adapter. See DEPLOY.md.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "urban-clapper",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-09-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "urban-clapper" }],
+  // Values set in the Cloudflare dashboard must survive a deploy.
+  "keep_vars": true,
+  "observability": { "enabled": true }
+}

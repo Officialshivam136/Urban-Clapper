@@ -44,6 +44,31 @@ The server refuses to start, and names what is missing, if a required one is not
 2. Add the settings above, then add your domain. HTTPS is required for location and installing.
 3. Point an uptime monitor at `/api/health`.
 
+### Or host on Cloudflare Workers
+
+The app runs on Workers through the [OpenNext adapter](https://opennext.js.org/cloudflare). The database stays on Supabase.
+OpenNext calls its support for `proxy.ts` experimental, so test sign-in well after each upgrade.
+
+The build **copies the values in your `.env` files into the Worker**. So deploy from a fresh clone that has no
+`.env.local`, and give it a `.env.production.local` with only the two `NEXT_PUBLIC_` values. Then:
+
+```sh
+npm ci
+npx wrangler login
+npm run cf:deploy
+```
+
+Add every other setting from step 3 as a secret, which is never written into the build:
+
+```sh
+npx wrangler secret put SUPABASE_SERVICE_ROLE_KEY   # repeat for ADMIN_EMAIL, UPI_ID, SUPPORT_WHATSAPP and the rest
+```
+
+- Plan: the bundle is about 1.8 MB compressed, within the free plan's 3 MB. The free plan allows very little CPU time per
+  request, so expect to need Workers Paid (about $5 a month).
+- To try it on your computer first: `npm run cf:preview` (uses your local `.env` files and local Supabase).
+- On Windows the adapter is not fully supported; if a build fails, run it in WSL.
+
 ## 4a. Sign-in codes through MSG91 (**you**)
 
 Once the site is live: Supabase, Authentication, Hooks, add "Send SMS" as an HTTPS hook to

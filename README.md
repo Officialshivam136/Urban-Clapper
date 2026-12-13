@@ -70,6 +70,7 @@ All shops, people, phone numbers and the UPI ID shown are made up.
 | Rules | Booking, holds, plan limits and commission are enforced in Postgres functions and triggers |
 | SMS | MSG91, through a Supabase Send SMS hook |
 | Validation and tests | Zod, Vitest (run against a real local database) |
+| Hosting | Vercel, any Node 24 host, or Cloudflare Workers (OpenNext) |
 
 ```
 src/app/(shop)      shopper and shopkeeper screens
