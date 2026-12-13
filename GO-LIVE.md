@@ -18,9 +18,9 @@ Technical detail [DEPLOY.md](DEPLOY.md) me hai. Rates December 2026 me web se de
 
 ## Step 2: Database (Supabase)
 
-- [ ] **Aap:** [supabase.com](https://supabase.com) par account banaiye aur Mumbai region me project banaiye. Database password apne paas sambhal kar rakhiye.
+- [x] **Aap:** [supabase.com](https://supabase.com) par account banaiye aur Mumbai region me project banaiye. Database password apne paas sambhal kar rakhiye.
 - [ ] **Aap:** Terminal me `npx supabase login` chalaiye.
-- [ ] **Main:** Project ko link karke tables, rules aur photo bucket bana dunga (`supabase link`, `supabase db push`).
+- [x] **Main:** Project ko link karke tables, rules aur photo bucket bana dunga (`supabase link`, `supabase db push`).
 - [ ] **Aap:** Dashboard me Authentication ke andar phone sign-in on kariye. Email sign-in admin ke liye on rehne dijiye. CAPTCHA on mat kariye.
 
 ## Step 3: SMS template (MSG91)
